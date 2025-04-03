@@ -20,17 +20,18 @@ const NavigationTab: React.FC<NavigationTabProps> = ({ activeTab }) => {
           {tabs.map((tab) => {
             const isActive = tab.name === activeTab;
             return (
-              <Link key={tab.name} href={tab.href}>
-                <a
+              <div key={tab.name}>
+                <Link 
+                  href={tab.href}
                   className={`${
                     isActive
                       ? "border-primary text-primary"
                       : "border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300"
-                  } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                  } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm inline-block`}
                 >
                   {tab.name}
-                </a>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </nav>

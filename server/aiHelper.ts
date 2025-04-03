@@ -9,8 +9,9 @@ const anthropic = new Anthropic({
  * Analyzes a chemistry question and provides a helpful response
  */
 export async function generateChemistryHelp(question: string): Promise<{
-  answer: string;
+  approach: string;
   hints: { text: string; source: string }[];
+  guidingQuestions: string[];
   relatedConcepts: string[];
 }> {
   try {
@@ -19,24 +20,32 @@ export async function generateChemistryHelp(question: string): Promise<{
     
     "${question}"
     
-    Please analyze this question and provide:
-    1. A clear, educational answer that helps the student understand the concept
-    2. 3 helpful hints that guide their thinking without giving away the full answer
+    Please analyze this question and provide ONLY guidance without giving away the full answer:
+    1. A brief approach explanation that guides the student on HOW to think about the problem
+    2. 3-4 helpful hints that nudge their thinking in the right direction
     3. References to specific textbook sections or resources they might consult
-    4. A list of 3-5 related chemistry concepts they should review to strengthen their understanding
+    4. 2-3 guiding questions they should ask themselves to work through the problem
+    5. A list of 3-5 related chemistry concepts they should review to strengthen their understanding
     
     Format your response as a JSON object with the following structure:
     {
-      "answer": "Your detailed, educational explanation here",
+      "approach": "A short paragraph on the approach to solve/understand this problem (not the answer itself)",
       "hints": [
-        {"text": "First hint text", "source": "Reference to specific textbook/resource"},
-        {"text": "Second hint text", "source": "Reference to specific textbook/resource"},
-        {"text": "Third hint text", "source": "Reference to specific textbook/resource"}
+        {"text": "First hint that guides thinking", "source": "Reference to specific textbook/resource"},
+        {"text": "Second hint that guides thinking", "source": "Reference to specific textbook/resource"},
+        {"text": "Third hint that guides thinking", "source": "Reference to specific textbook/resource"},
+        {"text": "Fourth hint that guides thinking", "source": "Reference to specific textbook/resource"}
+      ],
+      "guidingQuestions": [
+        "First question the student should ask themselves",
+        "Second question the student should ask themselves",
+        "Third question the student should ask themselves"
       ],
       "relatedConcepts": ["Concept 1", "Concept 2", "Concept 3", "Concept 4", "Concept 5"]
     }
     
-    Make your explanations clear but educational, suitable for a student trying to learn chemistry concepts.
+    IMPORTANT: Do NOT provide the actual answer to the question - only guidance on how to approach it.
+    Focus on the process of solving/understanding, not the solution itself.
     `;
 
     const response = await anthropic.messages.create({
@@ -67,11 +76,15 @@ export async function generateChemistryHelp(question: string): Promise<{
   } catch (error) {
     console.error("Error generating chemistry help:", error);
     return {
-      answer: "I apologize, but I encountered an error while generating a response. Please try asking your question again.",
+      approach: "I apologize, but I encountered an error while generating a response. Please try asking your question again.",
       hints: [
         { text: "Try simplifying your question", source: "General advice" },
         { text: "Check if your question is clearly about chemistry", source: "General advice" },
         { text: "Break complex questions into smaller parts", source: "General advice" }
+      ],
+      guidingQuestions: [
+        "Is your question specific enough?",
+        "Have you included all relevant information?"
       ],
       relatedConcepts: ["Error handling", "Question formulation", "Chemistry basics"]
     };

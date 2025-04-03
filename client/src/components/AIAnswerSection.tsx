@@ -1,143 +1,131 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Check, X, BookOpen, Lightbulb } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { Card } from "@/components/ui/card";
+import {
+  Lightbulb,
+  BookOpen,
+  HelpCircle,
+  ChevronRight,
+  ArrowUpRight,
+  BrainCircuit,
+} from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 interface AIAnswerSectionProps {
   question: string;
   response: {
-    answer: string;
+    approach: string;
     hints: { text: string; source: string }[];
+    guidingQuestions: string[];
     relatedConcepts: string[];
   };
 }
 
-const AIAnswerSection: React.FC<AIAnswerSectionProps> = ({ question, response }) => {
-  const { toast } = useToast();
-  const [showHints, setShowHints] = useState(false);
-  const [helpfulFeedback, setHelpfulFeedback] = useState<boolean | null>(null);
-
-  const handleFeedback = (helpful: boolean) => {
-    setHelpfulFeedback(helpful);
-    
-    toast({
-      title: helpful ? "Feedback submitted" : "We're sorry to hear that",
-      description: helpful 
-        ? "Thank you for your feedback! We're glad the answer was helpful."
-        : "Thanks for letting us know. We'll work on improving our answers.",
-    });
-  };
-
+const AIAnswerSection = ({ question, response }: AIAnswerSectionProps) => {
   return (
     <div className="bg-white shadow-sm rounded-lg overflow-hidden">
       <div className="px-6 py-5 border-b border-neutral-200">
-        <h2 className="text-xl font-semibold text-neutral-800">Answer</h2>
+        <h2 className="text-xl font-semibold text-neutral-800">
+          Your Learning Guide
+        </h2>
+        <p className="text-neutral-600 mt-1">
+          Here's guidance to help you work through this problem
+        </p>
       </div>
-
+      
       <div className="p-6">
-        <div className="bg-neutral-50 p-4 rounded-md mb-6">
-          <h3 className="text-sm font-medium text-neutral-500">Your Question:</h3>
-          <p className="mt-1 text-base text-neutral-800">{question}</p>
+        <div className="mb-6">
+          <h3 className="text-md font-medium text-neutral-800 mb-2">Your question:</h3>
+          <Card className="p-4 bg-neutral-50">
+            <p className="text-neutral-800">{question}</p>
+          </Card>
+        </div>
+        
+        {/* Approach section */}
+        <div className="mb-6">
+          <div className="flex items-start mb-3">
+            <div className="bg-primary/10 p-2 rounded-full mr-3">
+              <BrainCircuit className="h-5 w-5 text-primary" />
+            </div>
+            <h3 className="text-lg font-medium text-neutral-800">Approach</h3>
+          </div>
+          <p className="text-neutral-700 ml-10">{response.approach}</p>
         </div>
 
+        <Separator className="my-6" />
+        
+        {/* Hints section */}
         <div className="mb-6">
-          <h3 className="text-sm font-medium text-neutral-500 mb-2">Answer:</h3>
-          <div className="prose prose-sm max-w-none">
-            {response.answer.split('\n').map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+          <div className="flex items-start mb-3">
+            <div className="bg-amber-100 p-2 rounded-full mr-3">
+              <Lightbulb className="h-5 w-5 text-amber-600" />
+            </div>
+            <h3 className="text-lg font-medium text-neutral-800">Helpful Hints</h3>
+          </div>
+          
+          <div className="space-y-4 ml-10">
+            {response.hints.map((hint, index) => (
+              <div key={index} className="bg-amber-50 p-4 rounded-md">
+                <p className="text-neutral-800 mb-2">{hint.text}</p>
+                <p className="text-sm text-neutral-500 flex items-center">
+                  <BookOpen className="h-4 w-4 mr-1" /> 
+                  <span>Source: {hint.source}</span>
+                </p>
+              </div>
             ))}
           </div>
         </div>
-
-        <div className="border-t border-neutral-200 pt-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <h3 className="text-sm font-medium text-neutral-700">Was this answer helpful?</h3>
-              <div className="flex space-x-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={`${helpfulFeedback === true ? 'bg-primary text-white' : ''}`}
-                  onClick={() => handleFeedback(true)}
-                  disabled={helpfulFeedback !== null}
-                >
-                  <Check className="h-4 w-4 mr-1 text-success" />
-                  Yes
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={`${helpfulFeedback === false ? 'bg-primary text-white' : ''}`}
-                  onClick={() => handleFeedback(false)}
-                  disabled={helpfulFeedback !== null}
-                >
-                  <X className="h-4 w-4 mr-1 text-error" />
-                  No
-                </Button>
-              </div>
+        
+        {/* Guiding Questions section */}
+        <div className="mb-6">
+          <div className="flex items-start mb-3">
+            <div className="bg-blue-100 p-2 rounded-full mr-3">
+              <HelpCircle className="h-5 w-5 text-blue-600" />
             </div>
-
-            <div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowHints(!showHints)}
-              >
-                {showHints ? (
-                  <>
-                    <X className="h-4 w-4 mr-1 text-warning" />
-                    Hide Hints
-                  </>
-                ) : (
-                  <>
-                    <Lightbulb className="h-4 w-4 mr-1 text-warning" />
-                    Show Hints
-                  </>
-                )}
-              </Button>
-            </div>
+            <h3 className="text-lg font-medium text-neutral-800">
+              Questions to Ask Yourself
+            </h3>
           </div>
-
-          {showHints && (
-            <div className="mt-6 space-y-6">
-              <div>
-                <h3 className="text-sm font-medium text-neutral-700 mb-3 flex items-center">
-                  <Lightbulb className="h-4 w-4 mr-2 text-yellow-500" />
-                  Helpful Hints
-                </h3>
-                <ul className="space-y-2 pl-4">
-                  {response.hints.map((hint, index) => (
-                    <li key={index} className="text-sm text-neutral-700">
-                      <div className="flex items-start">
-                        <span className="text-primary font-medium mr-2">{index + 1}.</span>
-                        <div>
-                          <p>{hint.text}</p>
-                          <p className="text-xs text-neutral-500 mt-1">
-                            <span className="font-medium">Source:</span> {hint.source}
-                          </p>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+          
+          <div className="space-y-3 ml-10">
+            {response.guidingQuestions.map((question, index) => (
+              <div key={index} className="flex items-start">
+                <ChevronRight className="h-5 w-5 text-blue-500 mr-2 shrink-0 mt-0.5" />
+                <p className="text-neutral-700">{question}</p>
               </div>
-
-              <div>
-                <h3 className="text-sm font-medium text-neutral-700 mb-3 flex items-center">
-                  <BookOpen className="h-4 w-4 mr-2 text-blue-500" />
-                  Related Concepts to Review
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {response.relatedConcepts.map((concept, index) => (
-                    <Badge key={index} variant="secondary">
-                      {concept}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+            ))}
+          </div>
+        </div>
+        
+        {/* Related Concepts section */}
+        <div>
+          <div className="flex items-start mb-3">
+            <div className="bg-purple-100 p-2 rounded-full mr-3">
+              <BookOpen className="h-5 w-5 text-purple-600" />
             </div>
-          )}
+            <h3 className="text-lg font-medium text-neutral-800">
+              Related Concepts to Explore
+            </h3>
+          </div>
+          
+          <div className="flex flex-wrap gap-2 ml-10">
+            {response.relatedConcepts.map((concept, index) => (
+              <Button 
+                key={index} 
+                variant="outline" 
+                className="rounded-full bg-purple-50 border-purple-100 hover:bg-purple-100"
+              >
+                {concept}
+                <ArrowUpRight className="ml-1 h-3 w-3" />
+              </Button>
+            ))}
+          </div>
+          
+          <div className="mt-4 ml-10 text-sm text-neutral-500">
+            <p>
+              Remember: The goal is to learn how to approach chemistry problems, not just get answers. 
+              Try working through the problem using these hints before asking for more help.
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -27,7 +27,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(aiResponse);
     } catch (error) {
       console.error('Error in AI question help:', error);
-      res.status(500).json({ message: 'Failed to generate AI response' });
+      res.status(500).json({ 
+        message: 'Failed to generate AI response',
+        approach: "I apologize, but I encountered an error while generating a response. Please try asking your question again.",
+        hints: [
+          { text: "Try simplifying your question", source: "General advice" },
+          { text: "Check if your question is clearly about chemistry", source: "General advice" },
+          { text: "Break complex questions into smaller parts", source: "General advice" }
+        ],
+        guidingQuestions: [
+          "Is your question specific enough?",
+          "Have you included all relevant information?"
+        ],
+        relatedConcepts: ["Error handling", "Question formulation", "Chemistry basics"]
+      });
     }
   });
   
