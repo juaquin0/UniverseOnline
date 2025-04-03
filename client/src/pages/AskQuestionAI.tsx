@@ -37,6 +37,14 @@ const AskQuestionAI = () => {
         </div>
       </div>
 
+      <div className="bg-gradient-to-r from-primary/10 to-primary/20 py-5 border-y border-primary/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p className="text-lg font-medium text-neutral-800">
+            Welcome to UniVerse Online! We are an online learning module that helps students with any chemistry-related question!
+          </p>
+        </div>
+      </div>
+
       <NavigationTab activeTab="Ask a Question" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
