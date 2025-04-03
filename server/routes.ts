@@ -9,9 +9,46 @@ import {
   CHEMISTRY_TOPICS
 } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
+import { generateChemistryHelp, evaluateChemistryAnswer } from "./aiHelper";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
+  
+  // AI-powered help routes
+  apiRouter.post('/ai/question-help', async (req: Request, res: Response) => {
+    try {
+      const { question } = req.body;
+      
+      if (!question || typeof question !== 'string') {
+        return res.status(400).json({ message: 'Invalid question format' });
+      }
+      
+      const aiResponse = await generateChemistryHelp(question);
+      res.json(aiResponse);
+    } catch (error) {
+      console.error('Error in AI question help:', error);
+      res.status(500).json({ message: 'Failed to generate AI response' });
+    }
+  });
+  
+  apiRouter.post('/ai/evaluate-answer', async (req: Request, res: Response) => {
+    try {
+      const { question, correctAnswer, studentAnswer } = req.body;
+      
+      if (!question || !correctAnswer || !studentAnswer || 
+          typeof question !== 'string' || 
+          typeof correctAnswer !== 'string' || 
+          typeof studentAnswer !== 'string') {
+        return res.status(400).json({ message: 'Invalid request format' });
+      }
+      
+      const evaluation = await evaluateChemistryAnswer(question, correctAnswer, studentAnswer);
+      res.json(evaluation);
+    } catch (error) {
+      console.error('Error in AI answer evaluation:', error);
+      res.status(500).json({ message: 'Failed to evaluate answer' });
+    }
+  });
   
   // User routes
   apiRouter.post('/users', async (req: Request, res: Response) => {
