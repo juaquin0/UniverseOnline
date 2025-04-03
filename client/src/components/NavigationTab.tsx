@@ -8,8 +8,7 @@ const NavigationTab: React.FC<NavigationTabProps> = ({ activeTab }) => {
   const [location] = useLocation();
 
   const tabs = [
-    { name: "Ask a Question", href: "/ask" },
-    { name: "Browse Questions", href: "/browse" },
+    { name: "Ask a Question", href: "/" },
     { name: "My Progress", href: "/progress" },
   ];
 

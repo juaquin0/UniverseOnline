@@ -5,15 +5,28 @@ import AIQuestionForm from "@/components/AIQuestionForm";
 import AIAnswerSection from "@/components/AIAnswerSection";
 import RelatedQuestions from "@/components/RelatedQuestions";
 import UniVerseLogo from "@/assets/UniVerseAIOnlinev2.png";
+import { useQuestionHistory } from "@/hooks/use-question-history";
 
 const AskQuestionAI = () => {
   const [location, setLocation] = useLocation();
   const [currentQuestion, setCurrentQuestion] = useState<string | null>(null);
   const [aiResponse, setAiResponse] = useState<any | null>(null);
+  const { addQuestion } = useQuestionHistory();
   
   const handleQuestionSubmitted = (question: string, response: any) => {
     setCurrentQuestion(question);
     setAiResponse(response);
+    
+    // Save question to history
+    const topic = response.relatedConcepts && response.relatedConcepts.length > 0 
+      ? response.relatedConcepts[0] 
+      : "Chemistry";
+    
+    addQuestion({
+      question,
+      response,
+      topic
+    });
     
     // Scroll to answer section with slight delay for animation
     setTimeout(() => {

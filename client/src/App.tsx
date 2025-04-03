@@ -20,6 +20,7 @@ function Router() {
     <Switch>
       <Route path="/" component={AskQuestionAI} />
       <Route path="/ai-help" component={AskQuestionAI} />
+      <Route path="/progress" component={MyProgress} />
       <Route path="/quiz-app" component={ChemistryQuizApp} />
       <Route path="/original-app" component={OriginalAppLayout} />
       <Route component={NotFound} />
