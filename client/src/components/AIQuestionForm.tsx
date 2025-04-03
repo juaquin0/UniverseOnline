@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { getQueryFn } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { Sparkles, SendIcon, Loader2 } from "lucide-react";
 
 interface AIQuestionFormProps {
@@ -21,16 +21,13 @@ const AIQuestionForm = ({ onQuestionSubmitted }: AIQuestionFormProps) => {
     setError(null);
 
     try {
-      const fetchFn = getQueryFn<any>({ on401: "throw" });
-      const response = await fetchFn("/api/ai/question-help", {
-        method: "POST",
-        body: JSON.stringify({ question }),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      onQuestionSubmitted(question, response);
+      const response = await apiRequest(
+        "POST", 
+        "/api/ai/question-help", 
+        { question }
+      );
+      const responseData = await response.json();
+      onQuestionSubmitted(question, responseData);
     } catch (err) {
       setError("Failed to get a response. Please try again.");
       console.error(err);
@@ -50,9 +47,7 @@ const AIQuestionForm = ({ onQuestionSubmitted }: AIQuestionFormProps) => {
       
       <div className="p-6">
         <p className="text-neutral-700 mb-6">
-          Need help understanding a chemistry concept? I'm here to guide your learning process! 
-          I'll provide hints and learning approaches instead of full answers to help you develop your 
-          problem-solving skills.
+          Type your chemistry question and we'll provide help!
         </p>
         
         <form onSubmit={handleSubmit}>
@@ -75,12 +70,12 @@ const AIQuestionForm = ({ onQuestionSubmitted }: AIQuestionFormProps) => {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Getting hints...
+                  Getting help...
                 </>
               ) : (
                 <>
                   <SendIcon className="mr-2 h-4 w-4" />
-                  Get hints and guidance
+                  Get help
                 </>
               )}
             </Button>
