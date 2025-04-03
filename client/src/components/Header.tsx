@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import ChemLogo from "./ChemLogo";
+import UniVerseLogo from "@/assets/UniVerseAIOnlinev2.png";
 
 const Header = () => {
   const [location] = useLocation();
@@ -11,12 +12,14 @@ const Header = () => {
           <Link href="/">
             <a className="flex items-center">
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                  <ChemLogo />
-                </div>
+                <img 
+                  src={UniVerseLogo} 
+                  alt="UniVerseAI Online Logo" 
+                  className="h-10" 
+                />
               </div>
               <h1 className="ml-3 text-xl font-semibold text-neutral-800">
-                ChemQuiz AI
+                Chemistry Learning
               </h1>
             </a>
           </Link>

@@ -4,6 +4,7 @@ import NavigationTab from "@/components/NavigationTab";
 import AIQuestionForm from "@/components/AIQuestionForm";
 import AIAnswerSection from "@/components/AIAnswerSection";
 import RelatedQuestions from "@/components/RelatedQuestions";
+import UniVerseLogo from "@/assets/UniVerseAIOnlinev2.png";
 
 const AskQuestionAI = () => {
   const [location, setLocation] = useLocation();
@@ -24,8 +25,15 @@ const AskQuestionAI = () => {
     <main className="flex-grow flex flex-col">
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center space-x-4 h-16">
-            <h1 className="text-xl font-bold text-neutral-800">Chemistry AI Assistant</h1>
+          <div className="flex items-center justify-between h-20">
+            <div className="flex items-center">
+              <img 
+                src={UniVerseLogo} 
+                alt="UniVerseAI Online Logo" 
+                className="h-10 mr-3" 
+              />
+              <h1 className="text-xl font-bold text-neutral-800">Chemistry AI Assistant</h1>
+            </div>
           </div>
         </div>
       </div>
