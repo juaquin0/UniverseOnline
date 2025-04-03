@@ -30,9 +30,8 @@ const AskQuestionAI = () => {
               <img 
                 src={UniVerseLogo} 
                 alt="UniVerseAI Online Logo" 
-                className="h-10 mr-3" 
+                className="h-10" 
               />
-              <h1 className="text-xl font-bold text-neutral-800">Chemistry AI Assistant</h1>
             </div>
           </div>
         </div>

@@ -18,9 +18,6 @@ const Header = () => {
                   className="h-10" 
                 />
               </div>
-              <h1 className="ml-3 text-xl font-semibold text-neutral-800">
-                Chemistry Learning
-              </h1>
             </a>
           </Link>
 
