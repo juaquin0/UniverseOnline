@@ -1,0 +1,421 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  Legend, 
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell
+} from "recharts";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, AlertCircle, Users, BookOpen, HelpCircle } from "lucide-react";
+
+const ProfessorDashboard = () => {
+  const [activeTab, setActiveTab] = useState<string>("overview");
+  
+  const { data: struggleTopics, isLoading: isLoadingStruggleTopics } = useQuery({
+    queryKey: ["/api/analytics/struggle-topics"],
+  });
+  
+  const { data: popularQuestions, isLoading: isLoadingPopularQuestions } = useQuery({
+    queryKey: ["/api/analytics/popular-questions"],
+  });
+  
+  const { data: professorRequests, isLoading: isLoadingRequests } = useQuery({
+    queryKey: ["/api/professor-requests", { resolved: false }],
+  });
+
+  // Mock class data
+  const mockClassData = [
+    { id: 1, name: "Chemistry 101", students: 32, progress: 68 },
+    { id: 2, name: "Advanced Organic Chemistry", students: 24, progress: 72 },
+    { id: 3, name: "Chemical Thermodynamics", students: 18, progress: 55 }
+  ];
+
+  // Mock common struggle areas
+  const mockStruggleAreas = [
+    { topic: "Atomic Structure", count: 12 },
+    { topic: "Chemical Bonding", count: 8 },
+    { topic: "Redox Reactions", count: 15 },
+    { topic: "Thermochemistry", count: 5 },
+    { topic: "Stoichiometry", count: 10 }
+  ];
+
+  const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#AF19FF"];
+
+  return (
+    <main className="flex-grow flex flex-col">
+      <div className="bg-white shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center">
+              <h1 className="text-xl font-semibold text-neutral-800">Professor Dashboard</h1>
+            </div>
+            <div>
+              <Link href="/">
+                <a className="text-primary hover:text-primary-dark text-sm font-medium">
+                  Return to Student View
+                </a>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mb-6">
+          <Tabs defaultValue="overview" onValueChange={setActiveTab} value={activeTab}>
+            <TabsList>
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="student-requests">Student Requests</TabsTrigger>
+              <TabsTrigger value="analytics">Analytics</TabsTrigger>
+              <TabsTrigger value="classes">Classes</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="overview" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">74</div>
+                    <p className="text-xs text-muted-foreground">
+                      Across 3 classes
+                    </p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Active Questions</CardTitle>
+                    <BookOpen className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">245</div>
+                    <p className="text-xs text-muted-foreground">
+                      +22% from last month
+                    </p>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Help Requests</CardTitle>
+                    <HelpCircle className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">
+                      {isLoadingRequests ? (
+                        <div className="animate-pulse h-8 w-12 bg-neutral-200 rounded"></div>
+                      ) : (
+                        professorRequests?.length || 0
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Unresolved requests
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <Card className="col-span-1">
+                  <CardHeader>
+                    <CardTitle>Common Struggle Areas</CardTitle>
+                    <CardDescription>
+                      Topics students are having difficulty with
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-80">
+                      {isLoadingStruggleTopics ? (
+                        <div className="flex items-center justify-center h-full">
+                          <div className="animate-pulse h-full w-full bg-neutral-100 rounded"></div>
+                        </div>
+                      ) : (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={struggleTopics || mockStruggleAreas}
+                            layout="vertical"
+                            margin={{ top: 5, right: 30, left: 100, bottom: 5 }}
+                          >
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis type="number" />
+                            <YAxis
+                              type="category"
+                              dataKey="topic"
+                              width={80}
+                              tick={{ fontSize: 12 }}
+                            />
+                            <Tooltip />
+                            <Bar dataKey="count" fill="#0066FF" />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="col-span-1">
+                  <CardHeader>
+                    <CardTitle>Most Viewed Questions</CardTitle>
+                    <CardDescription>
+                      Questions students are viewing the most
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {isLoadingPopularQuestions ? (
+                      <div className="animate-pulse space-y-2">
+                        {[1, 2, 3, 4, 5].map((i) => (
+                          <div key={i} className="h-12 bg-neutral-100 rounded"></div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {(popularQuestions || []).map((question: any) => (
+                          <div key={question.id} className="flex items-center justify-between">
+                            <div className="text-sm line-clamp-1 flex-1">
+                              <Link href={`/ask?id=${question.id}`}>
+                                <a className="text-primary hover:text-primary-dark">
+                                  {question.text}
+                                </a>
+                              </Link>
+                            </div>
+                            <Badge variant="outline">{question.views} views</Badge>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle>Latest Help Requests</CardTitle>
+                  <CardDescription>
+                    Recent requests from students who need assistance
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoadingRequests ? (
+                    <div className="animate-pulse space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-16 bg-neutral-100 rounded"></div>
+                      ))}
+                    </div>
+                  ) : professorRequests?.length === 0 ? (
+                    <div className="text-center py-6 text-neutral-500">
+                      No unresolved requests at the moment
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {(professorRequests || []).slice(0, 5).map((request: any) => (
+                        <div key={request.id} className="border rounded-md p-4">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <div className="font-medium">
+                                {request.anonymous ? "Anonymous Student" : "John Student"}
+                              </div>
+                              <div className="text-sm text-neutral-500 mt-1">
+                                {new Date(request.createdAt).toLocaleString()}
+                              </div>
+                            </div>
+                            <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                              Needs help
+                            </Badge>
+                          </div>
+                          <div className="mt-2 text-sm">{request.description}</div>
+                          <div className="mt-3 flex justify-end">
+                            <Button variant="outline" size="sm" className="mr-2">
+                              View Question
+                            </Button>
+                            <Button size="sm">Respond</Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="student-requests" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Student Help Requests</CardTitle>
+                  <CardDescription>
+                    Manage and respond to students who need assistance
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoadingRequests ? (
+                    <div className="animate-pulse space-y-4">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <div key={i} className="h-20 bg-neutral-100 rounded"></div>
+                      ))}
+                    </div>
+                  ) : professorRequests?.length === 0 ? (
+                    <div className="text-center py-12 text-neutral-500">
+                      <AlertCircle className="h-12 w-12 mx-auto mb-4 text-neutral-300" />
+                      <p className="text-lg font-medium">No unresolved requests</p>
+                      <p className="text-sm">All student help requests have been resolved.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {(professorRequests || []).map((request: any) => (
+                        <div key={request.id} className="border rounded-md p-4">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <div className="font-medium">
+                                {request.anonymous ? "Anonymous Student" : "John Student"}
+                              </div>
+                              <div className="text-sm text-neutral-500 mt-1">
+                                {new Date(request.createdAt).toLocaleString()}
+                              </div>
+                            </div>
+                            <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                              Needs help
+                            </Badge>
+                          </div>
+                          <div className="mt-2">{request.description}</div>
+                          <div className="mt-4 flex justify-end">
+                            <Button variant="outline" className="mr-2">
+                              View Question
+                            </Button>
+                            <Button variant="outline" className="mr-2">
+                              Email Student
+                            </Button>
+                            <Button>Mark Resolved</Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="analytics" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card className="col-span-1">
+                  <CardHeader>
+                    <CardTitle>Student Progress</CardTitle>
+                    <CardDescription>
+                      Average progress across all classes
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-80">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={mockClassData}
+                          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="name" />
+                          <YAxis domain={[0, 100]} />
+                          <Tooltip formatter={(value) => [`${value}%`, "Progress"]} />
+                          <Bar dataKey="progress" fill="#0066FF" />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card className="col-span-1">
+                  <CardHeader>
+                    <CardTitle>Topic Distribution</CardTitle>
+                    <CardDescription>
+                      Questions by topic area
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-80">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={mockStruggleAreas}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={false}
+                            outerRadius={80}
+                            fill="#8884d8"
+                            dataKey="count"
+                            nameKey="topic"
+                            label={({ topic, percent }) => `${topic}: ${(percent * 100).toFixed(0)}%`}
+                          >
+                            {mockStruggleAreas.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip />
+                          <Legend />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="classes" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Your Classes</CardTitle>
+                  <CardDescription>
+                    Manage your chemistry classes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {mockClassData.map((cls) => (
+                      <div key={cls.id} className="border rounded-md p-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="text-lg font-medium">{cls.name}</h3>
+                            <p className="text-sm text-neutral-500">
+                              {cls.students} students enrolled
+                            </p>
+                          </div>
+                          <div className="flex items-center">
+                            <div className="text-sm mr-4">
+                              <span className="font-medium">{cls.progress}%</span> overall progress
+                            </div>
+                            <Button>View Class</Button>
+                          </div>
+                        </div>
+                        <div className="mt-4">
+                          <div className="bg-neutral-100 rounded-full h-2">
+                            <div
+                              className="bg-primary rounded-full h-2"
+                              style={{ width: `${cls.progress}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </main>
+  );
+};
+
+export default ProfessorDashboard;
