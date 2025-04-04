@@ -3,19 +3,28 @@ import { useLocation } from "wouter";
 import NavigationTab from "@/components/NavigationTab";
 import AIQuestionForm from "@/components/AIQuestionForm";
 import AIAnswerSection from "@/components/AIAnswerSection";
+import CompleteAnswerModal from "@/components/CompleteAnswerModal";
 import RelatedQuestions from "@/components/RelatedQuestions";
 import UniVerseLogo from "@/assets/UniVerseAIOnlinev2.png";
 import { useQuestionHistory } from "@/hooks/use-question-history";
+import { apiRequest } from "@/lib/queryClient";
 
 const AskQuestionAI = () => {
   const [location, setLocation] = useLocation();
   const [currentQuestion, setCurrentQuestion] = useState<string | null>(null);
   const [aiResponse, setAiResponse] = useState<any | null>(null);
+  const [showCompleteAnswer, setShowCompleteAnswer] = useState(false);
+  const [completeAnswer, setCompleteAnswer] = useState<any | null>(null);
+  const [isLoadingAnswer, setIsLoadingAnswer] = useState(false);
   const { addQuestion } = useQuestionHistory();
   
   const handleQuestionSubmitted = (question: string, response: any) => {
     setCurrentQuestion(question);
     setAiResponse(response);
+    
+    // Reset complete answer state
+    setCompleteAnswer(null);
+    setShowCompleteAnswer(false);
     
     // Save question to history
     const topic = response.relatedConcepts && response.relatedConcepts.length > 0 
@@ -32,6 +41,29 @@ const AskQuestionAI = () => {
     setTimeout(() => {
       document.getElementById("answer-section")?.scrollIntoView({ behavior: "smooth" });
     }, 100);
+  };
+  
+  const handleGetAnswer = async () => {
+    if (!currentQuestion) return;
+    
+    setIsLoadingAnswer(true);
+    setShowCompleteAnswer(true);
+    
+    try {
+      const response = await apiRequest(
+        'POST',
+        '/api/ai/complete-answer',
+        { question: currentQuestion }
+      );
+      
+      const answer = await response.json();
+      setCompleteAnswer(answer);
+    } catch (error) {
+      console.error('Error fetching complete answer:', error);
+      setCompleteAnswer(null);
+    } finally {
+      setIsLoadingAnswer(false);
+    }
   };
 
   return (
@@ -66,8 +98,21 @@ const AskQuestionAI = () => {
 
       {currentQuestion && aiResponse && (
         <div id="answer-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <AIAnswerSection question={currentQuestion} response={aiResponse} />
+          <AIAnswerSection 
+            question={currentQuestion} 
+            response={aiResponse} 
+            onGetAnswer={handleGetAnswer}
+          />
         </div>
+      )}
+      
+      {showCompleteAnswer && (
+        <CompleteAnswerModal
+          question={currentQuestion || ""}
+          completeAnswer={completeAnswer}
+          onClose={() => setShowCompleteAnswer(false)}
+          isLoading={isLoadingAnswer}
+        />
       )}
 
       {currentQuestion && aiResponse?.relatedConcepts && (

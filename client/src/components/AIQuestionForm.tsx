@@ -47,7 +47,7 @@ const AIQuestionForm = ({ onQuestionSubmitted }: AIQuestionFormProps) => {
       
       <div className="p-6">
         <p className="text-neutral-700 mb-6">
-          Type your chemistry question and we'll provide help!
+          Type your question and we'll provide help!
         </p>
         
         <form onSubmit={handleSubmit}>

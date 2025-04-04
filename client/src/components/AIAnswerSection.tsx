@@ -18,9 +18,10 @@ interface AIAnswerSectionProps {
     guidingQuestions: string[];
     relatedConcepts: string[];
   };
+  onGetAnswer: () => void;
 }
 
-const AIAnswerSection = ({ question, response }: AIAnswerSectionProps) => {
+const AIAnswerSection = ({ question, response, onGetAnswer }: AIAnswerSectionProps) => {
   return (
     <div className="bg-white shadow-sm rounded-lg overflow-hidden">
       <div className="px-6 py-5 border-b border-neutral-200">
@@ -28,7 +29,7 @@ const AIAnswerSection = ({ question, response }: AIAnswerSectionProps) => {
           Your Learning Guide
         </h2>
         <p className="text-neutral-600 mt-1">
-          Here's guidance to help you work through this problem
+          Here's guidance to help you work through this problem:
         </p>
       </div>
       
@@ -125,6 +126,18 @@ const AIAnswerSection = ({ question, response }: AIAnswerSectionProps) => {
               Remember: The goal is to learn how to approach chemistry problems, not just get answers. 
               Try working through the problem using these hints before asking for more help.
             </p>
+          </div>
+          
+          <div className="mt-8 pt-6 border-t border-neutral-200 ml-10">
+            <div className="flex items-center justify-between">
+              <p className="text-neutral-600">Still struggling with this problem?</p>
+              <Button 
+                onClick={onGetAnswer}
+                className="bg-primary hover:bg-primary/90"
+              >
+                Get Complete Answer
+              </Button>
+            </div>
           </div>
         </div>
       </div>

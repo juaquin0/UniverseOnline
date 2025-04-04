@@ -92,8 +92,88 @@ export async function generateChemistryHelp(question: string): Promise<{
 }
 
 /**
- * Evaluates a student's answer to a chemistry question and provides feedback
+ * Generates a complete answer to a chemistry question when a student is struggling
  */
+export async function generateCompleteAnswer(question: string): Promise<{
+  answer: string;
+  explanation: string;
+  keyTakeaways: string[];
+  commonMistakes: string[];
+}> {
+  try {
+    const prompt = `
+    You are a chemistry professor. A student has been struggling with this chemistry question despite receiving hints:
+    
+    "${question}"
+    
+    The student has requested a complete answer. Please provide:
+    1. A clear, complete answer to the question
+    2. A thorough explanation of the solution process
+    3. 3-4 key takeaways from this problem
+    4. 2-3 common mistakes students make with this type of problem
+    
+    Format your response as a JSON object with the following structure:
+    {
+      "answer": "The complete, direct answer to the question",
+      "explanation": "A detailed explanation of how to solve this problem, including all steps and reasoning",
+      "keyTakeaways": [
+        "First key concept or learning point",
+        "Second key concept or learning point",
+        "Third key concept or learning point",
+        "Fourth key concept or learning point"
+      ],
+      "commonMistakes": [
+        "First common misconception or error",
+        "Second common misconception or error",
+        "Third common misconception or error"
+      ]
+    }
+    `;
+
+    const response = await anthropic.messages.create({
+      model: 'claude-3-7-sonnet-20250219',
+      max_tokens: 1200,
+      temperature: 0.1,
+      system: "You are a helpful, precise chemistry professor who provides complete and educational answers to chemistry questions.",
+      messages: [
+        { role: 'user', content: prompt }
+      ],
+    });
+
+    // Extract the JSON response from the content
+    const contentBlock = response.content[0];
+    
+    if (contentBlock.type !== 'text') {
+      throw new Error("Expected text response from AI");
+    }
+    
+    const textContent = contentBlock.text;
+    const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+    
+    if (!jsonMatch) {
+      throw new Error("Failed to parse AI response");
+    }
+    
+    return JSON.parse(jsonMatch[0]);
+  } catch (error) {
+    console.error("Error generating complete answer:", error);
+    return {
+      answer: "I apologize, but I encountered an error while generating a complete answer. Please try asking your question again.",
+      explanation: "The system is currently experiencing difficulties. Please try again later.",
+      keyTakeaways: [
+        "Always double-check your chemistry question for clarity",
+        "Breaking down complex problems into smaller steps can help",
+        "Review the fundamentals of the topic before attempting complicated problems"
+      ],
+      commonMistakes: [
+        "Skipping important steps in the problem-solving process",
+        "Misinterpreting the question requirements",
+        "Applying the wrong formula or concept to the problem"
+      ]
+    };
+  }
+}
+
 export async function evaluateChemistryAnswer(
   question: string, 
   correctAnswer: string, 
