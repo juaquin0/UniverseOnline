@@ -52,7 +52,7 @@ const AIQuestionForm = ({ onQuestionSubmitted }: AIQuestionFormProps) => {
         
         <form onSubmit={handleSubmit}>
           <Textarea
-            placeholder="E.g., How do you calculate pH? What are the trends in the periodic table? How do chemical equilibria work?"
+            placeholder="Ex: How to identify each of the Intermolecular Forces (IMFs) in a molecule?"
             className="min-h-32 mb-4 resize-none"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
