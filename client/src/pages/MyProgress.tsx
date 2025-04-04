@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import NavigationTab from "@/components/NavigationTab";
-import { useQuestionHistory } from "@/hooks/use-question-history";
+import { useQuestionHistory, QuestionHistoryItem } from "@/hooks/use-question-history";
+import QuestionResponseModal from "@/components/QuestionResponseModal";
 import { 
   LineChart, 
   Line, 
@@ -21,6 +22,7 @@ import {
 
 const MyProgress = () => {
   const { history, clearHistory } = useQuestionHistory();
+  const [selectedQuestion, setSelectedQuestion] = useState<QuestionHistoryItem | null>(null);
   
   // We'd normally fetch this data from the API
   // For this demo, we're using mock data with some real data integrated
@@ -83,6 +85,14 @@ const MyProgress = () => {
 
   return (
     <main className="flex-grow flex flex-col">
+      {/* Question response modal */}
+      {selectedQuestion && (
+        <QuestionResponseModal 
+          historyItem={selectedQuestion} 
+          onClose={() => setSelectedQuestion(null)} 
+        />
+      )}
+      
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center space-x-4 h-16">
@@ -157,9 +167,12 @@ const MyProgress = () => {
                     {history.slice(0, 10).map((item) => (
                       <tr key={item.id}>
                         <td className="px-6 py-4 text-sm font-medium text-neutral-900 max-w-md truncate">
-                          <Link href={`/ai-help?id=${item.id}`} className="text-primary hover:text-primary-dark">
-                              {item.question}
-                          </Link>
+                          <button 
+                            onClick={() => setSelectedQuestion(item)}
+                            className="text-primary hover:text-primary-dark text-left"
+                          >
+                            {item.question}
+                          </button>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">
                           {item.topic}
