@@ -22,12 +22,8 @@ export function useQuestionHistory() {
       if (!user) return [];
       
       try {
-        const response = await fetch('/api/question-history');
-        if (!response.ok) {
-          console.error('Error response:', response.status, response.statusText);
-          throw new Error('Failed to fetch question history');
-        }
-        
+        // Use apiRequest function to handle credentials properly
+        const response = await apiRequest('GET', '/api/question-history');
         const data = await response.json();
         
         // Transform data to match our QuestionHistoryItem format
