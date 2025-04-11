@@ -41,7 +41,27 @@ interface ProfessorRequest {
   questionId: number;
 }
 
+interface Class {
+  id: number;
+  name: string;
+  description: string | null;
+  code: string;
+  professorId: number;
+  createdAt: Date;
+}
+
+interface TopicRequest {
+  id: number;
+  studentId: number;
+  professorId: number;
+  topic: string;
+  description: string;
+  resolved: boolean;
+  createdAt: Date;
+}
+
 const ProfessorDashboard = () => {
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<string>("overview");
   
   const { data: struggleTopics, isLoading: isLoadingStruggleTopics } = useQuery<StruggleTopic[]>({
@@ -54,6 +74,38 @@ const ProfessorDashboard = () => {
   
   const { data: professorRequests, isLoading: isLoadingRequests } = useQuery<ProfessorRequest[]>({
     queryKey: ["/api/professor-requests", { resolved: false }],
+  });
+  
+  // Query for professor's classes
+  const { data: classes, isLoading: isLoadingClasses } = useQuery<Class[]>({
+    queryKey: ["/api/classes"],
+  });
+  
+  // Query for professor's topic requests
+  const { data: topicRequests, isLoading: isLoadingTopicRequests } = useQuery<TopicRequest[]>({
+    queryKey: ["/api/topic-requests"],
+  });
+  
+  // Mutation to mark topic request as resolved
+  const resolveTopicRequestMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      const res = await apiRequest('PATCH', `/api/topic-requests/${requestId}/resolve`, {});
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Request resolved",
+        description: "The topic request has been marked as resolved.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/topic-requests"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error resolving request",
+        description: error.message || "Something went wrong",
+        variant: "destructive",
+      });
+    }
   });
 
   // Chart colors
@@ -438,6 +490,17 @@ const ProfessorDashboard = () => {
             </TabsContent>
             
             <TabsContent value="classes" className="mt-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-semibold">Your Classes</h2>
+                <Link href="/class-enrollment">
+                  <a>
+                    <Button>
+                      Manage Classes
+                    </Button>
+                  </a>
+                </Link>
+              </div>
+              
               <Card>
                 <CardHeader>
                   <CardTitle>Your Classes</CardTitle>
@@ -446,38 +509,116 @@ const ProfessorDashboard = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-6">
-                    {[
-                      { id: 1, name: "Chemistry 101", students: 32, progress: 68 },
-                      { id: 2, name: "Advanced Organic Chemistry", students: 24, progress: 72 },
-                      { id: 3, name: "Chemical Thermodynamics", students: 18, progress: 55 }
-                    ].map((cls) => (
-                      <div key={cls.id} className="border rounded-md p-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h3 className="text-lg font-medium">{cls.name}</h3>
-                            <p className="text-sm text-neutral-500">
-                              {cls.students} students enrolled
-                            </p>
-                          </div>
-                          <div className="flex items-center">
-                            <div className="text-sm mr-4">
-                              <span className="font-medium">{cls.progress}%</span> overall progress
+                  {isLoadingClasses ? (
+                    <div className="animate-pulse space-y-4">
+                      {[1, 2, 3].map(i => (
+                        <div key={i} className="h-24 bg-neutral-100 rounded-md"></div>
+                      ))}
+                    </div>
+                  ) : !classes || classes.length === 0 ? (
+                    <div className="text-center py-12 text-neutral-500">
+                      <School className="h-12 w-12 mx-auto mb-4 text-neutral-300" />
+                      <p className="text-lg font-medium">No classes created</p>
+                      <p className="text-sm mb-6">You haven't created any classes yet.</p>
+                      <Link href="/class-enrollment">
+                        <a>
+                          <Button>
+                            Create Your First Class
+                          </Button>
+                        </a>
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {classes.map((cls) => (
+                        <div key={cls.id} className="border rounded-md p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h3 className="text-lg font-medium">{cls.name}</h3>
+                              <div className="flex items-center mt-1">
+                                <div className="text-sm text-neutral-500 mr-4">
+                                  Class Code: <span className="font-mono font-bold">{cls.code}</span>
+                                </div>
+                                <div className="text-xs text-neutral-500">
+                                  Created: {new Date(cls.createdAt).toLocaleDateString()}
+                                </div>
+                              </div>
                             </div>
-                            <Button>View Class</Button>
+                            <div className="flex items-center">
+                              <Link href={`/class-enrollment?id=${cls.id}`}>
+                                <a>
+                                  <Button>Manage Class</Button>
+                                </a>
+                              </Link>
+                            </div>
+                          </div>
+                          {cls.description && (
+                            <div className="mt-2 text-sm">
+                              {cls.description}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+              
+              <Card className="mt-8">
+                <CardHeader>
+                  <CardTitle>Topic Requests from Students</CardTitle>
+                  <CardDescription>
+                    Students have requested help with these chemistry topics
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoadingTopicRequests ? (
+                    <div className="animate-pulse space-y-4">
+                      {[1, 2, 3].map(i => (
+                        <div key={i} className="h-24 bg-neutral-100 rounded-md"></div>
+                      ))}
+                    </div>
+                  ) : !topicRequests || topicRequests.length === 0 ? (
+                    <div className="text-center py-8 text-neutral-500">
+                      <Clock className="h-12 w-12 mx-auto mb-4 text-neutral-300" />
+                      <p className="text-lg font-medium">No topic requests</p>
+                      <p className="text-sm">Students haven't submitted any topic requests yet.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {topicRequests.filter(req => !req.resolved).map((request) => (
+                        <div key={request.id} className="border rounded-md p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="font-medium flex items-center">
+                                <span className="text-primary mr-2">{request.topic}</span>
+                                <Badge variant="outline">Topic Request</Badge>
+                              </div>
+                              <div className="text-xs text-neutral-500 mt-1">
+                                {new Date(request.createdAt).toLocaleDateString()}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="mt-2 text-sm">{request.description}</div>
+                          <div className="mt-4 flex justify-end">
+                            <Button 
+                              onClick={() => resolveTopicRequestMutation.mutate(request.id)}
+                              disabled={resolveTopicRequestMutation.isPending}
+                            >
+                              {resolveTopicRequestMutation.isPending ? (
+                                <>
+                                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                                  Processing...
+                                </>
+                              ) : (
+                                "Mark as Resolved"
+                              )}
+                            </Button>
                           </div>
                         </div>
-                        <div className="mt-4">
-                          <div className="bg-neutral-100 rounded-full h-2">
-                            <div
-                              className="bg-primary rounded-full h-2"
-                              style={{ width: `${cls.progress}%` }}
-                            ></div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
