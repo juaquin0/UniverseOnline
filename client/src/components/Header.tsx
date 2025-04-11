@@ -23,8 +23,7 @@ const Header = () => {
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <Link href="/">
-              <a className="flex items-center">
+            <Link href="/" className="flex items-center">
                 <div className="flex-shrink-0">
                   <img 
                     src={UniVerseLogo} 
@@ -32,20 +31,15 @@ const Header = () => {
                     className="h-10" 
                   />
                 </div>
-              </a>
             </Link>
 
             <div className="flex items-center">
               <div className="hidden md:block">
-                <Link href="/">
-                  <a className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
-                    Ask AI
-                  </a>
+                <Link href="/" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                  Ask AI
                 </Link>
-                <Link href="/progress">
-                  <a className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/progress' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
-                    My Progress
-                  </a>
+                <Link href="/progress" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/progress' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                  My Progress
                 </Link>
               </div>
 
@@ -145,23 +139,19 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="/">
-              <a className="flex w-full cursor-pointer items-center py-2">
+            <Link href="/" className="flex w-full cursor-pointer items-center py-2">
                 <span className="bg-primary/10 p-1 rounded mr-2">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9.31 9.31 5.438 13.18a1.5 1.5 0 0 0 0 2.122l5.263 5.262a1.5 1.5 0 0 0 2.121 0l5.263-5.262a1.5 1.5 0 0 0 0-2.121l-3.878-3.875"/><path d="m9.31 15.19 5.38-5.38M15 9h.01V9H15ZM9 15h.01V15H9Z"/></svg>
                 </span>
                 <span>Ask Chemistry Question</span>
-              </a>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/progress">
-              <a className="flex w-full cursor-pointer items-center py-2">
+            <Link href="/progress" className="flex w-full cursor-pointer items-center py-2">
                 <span className="bg-primary/10 p-1 rounded mr-2">
                   <User className="h-4 w-4 text-primary" />
                 </span>
                 <span>My Progress</span>
-              </a>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -191,13 +181,11 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href="/professor-dashboard">
-                  <a className="flex w-full cursor-pointer items-center py-2">
+                <Link href="/professor-dashboard" className="flex w-full cursor-pointer items-center py-2">
                     <span className="bg-blue-100 p-1 rounded mr-2">
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600"><path d="M18 8a4 4 0 0 0-8 0"></path><path d="M10 18a4 4 0 0 0 8 0"></path><circle cx="10" cy="8" r="4"></circle><circle cx="18" cy="18" r="4"></circle></svg>
                     </span>
                     <span>Professor Dashboard</span>
-                  </a>
                 </Link>
               </DropdownMenuItem>
             </>
