@@ -35,22 +35,7 @@ const ProfessorDashboard = () => {
     queryKey: ["/api/professor-requests", { resolved: false }],
   });
 
-  // Mock class data
-  const mockClassData = [
-    { id: 1, name: "Chemistry 101", students: 32, progress: 68 },
-    { id: 2, name: "Advanced Organic Chemistry", students: 24, progress: 72 },
-    { id: 3, name: "Chemical Thermodynamics", students: 18, progress: 55 }
-  ];
-
-  // Mock common struggle areas
-  const mockStruggleAreas = [
-    { topic: "Atomic Structure", count: 12 },
-    { topic: "Chemical Bonding", count: 8 },
-    { topic: "Redox Reactions", count: 15 },
-    { topic: "Thermochemistry", count: 5 },
-    { topic: "Stoichiometry", count: 10 }
-  ];
-
+  // Chart colors
   const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#AF19FF"];
 
   // Function to export student struggle data as CSV
@@ -179,7 +164,7 @@ const ProfessorDashboard = () => {
                       ) : (
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart
-                            data={struggleTopics || mockStruggleAreas}
+                            data={struggleTopics || []}
                             layout="vertical"
                             margin={{ top: 5, right: 30, left: 100, bottom: 5 }}
                           >
