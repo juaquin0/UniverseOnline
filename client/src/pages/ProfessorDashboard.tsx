@@ -544,10 +544,18 @@ const ProfessorDashboard = () => {
                                 </div>
                               </div>
                             </div>
-                            <div className="flex items-center">
+                            <div className="flex items-center space-x-2">
+                              <Link href={`/class/${cls.id}`}>
+                                <a>
+                                  <Button variant="default">
+                                    <Users className="mr-2 h-4 w-4" />
+                                    View Students
+                                  </Button>
+                                </a>
+                              </Link>
                               <Link href={`/class-enrollment?id=${cls.id}`}>
                                 <a>
-                                  <Button>Manage Class</Button>
+                                  <Button variant="outline">Manage Class</Button>
                                 </a>
                               </Link>
                             </div>
