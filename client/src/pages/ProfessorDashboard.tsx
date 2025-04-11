@@ -20,18 +20,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, AlertCircle, Users, BookOpen, HelpCircle } from "lucide-react";
 
+interface StruggleTopic {
+  topic: string;
+  count: number;
+}
+
+interface PopularQuestion {
+  id: number;
+  text: string;
+  views: number;
+}
+
+interface ProfessorRequest {
+  id: number;
+  description: string;
+  anonymous: boolean;
+  createdAt: string;
+  questionId: number;
+}
+
 const ProfessorDashboard = () => {
   const [activeTab, setActiveTab] = useState<string>("overview");
   
-  const { data: struggleTopics, isLoading: isLoadingStruggleTopics } = useQuery({
+  const { data: struggleTopics, isLoading: isLoadingStruggleTopics } = useQuery<StruggleTopic[]>({
     queryKey: ["/api/analytics/struggle-topics"],
   });
   
-  const { data: popularQuestions, isLoading: isLoadingPopularQuestions } = useQuery({
+  const { data: popularQuestions, isLoading: isLoadingPopularQuestions } = useQuery<PopularQuestion[]>({
     queryKey: ["/api/analytics/popular-questions"],
   });
   
-  const { data: professorRequests, isLoading: isLoadingRequests } = useQuery({
+  const { data: professorRequests, isLoading: isLoadingRequests } = useQuery<ProfessorRequest[]>({
     queryKey: ["/api/professor-requests", { resolved: false }],
   });
 
@@ -201,7 +220,7 @@ const ProfessorDashboard = () => {
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        {(popularQuestions || []).map((question: any) => (
+                        {(popularQuestions || []).map((question: PopularQuestion) => (
                           <div key={question.id} className="flex items-center justify-between">
                             <div className="text-sm line-clamp-1 flex-1">
                               <Link href={`/ask?id=${question.id}`}>
@@ -239,7 +258,7 @@ const ProfessorDashboard = () => {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {(professorRequests || []).slice(0, 5).map((request: any) => (
+                      {(professorRequests || []).slice(0, 5).map((request: ProfessorRequest) => (
                         <div key={request.id} className="border rounded-md p-4">
                           <div className="flex items-start justify-between">
                             <div>
@@ -292,7 +311,7 @@ const ProfessorDashboard = () => {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {(professorRequests || []).map((request: any) => (
+                      {(professorRequests || []).map((request: ProfessorRequest) => (
                         <div key={request.id} className="border rounded-md p-4">
                           <div className="flex items-start justify-between">
                             <div>
@@ -362,7 +381,11 @@ const ProfessorDashboard = () => {
                     <div className="h-80">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
-                          data={mockClassData}
+                          data={[
+                            { name: "Chemistry 101", progress: 68 },
+                            { name: "Advanced Organic Chemistry", progress: 72 },
+                            { name: "Chemical Thermodynamics", progress: 55 }
+                          ]}
                           margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                         >
                           <CartesianGrid strokeDasharray="3 3" />
@@ -388,7 +411,7 @@ const ProfessorDashboard = () => {
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
-                            data={mockStruggleAreas}
+                            data={struggleTopics || []}
                             cx="50%"
                             cy="50%"
                             labelLine={false}
@@ -396,9 +419,9 @@ const ProfessorDashboard = () => {
                             fill="#8884d8"
                             dataKey="count"
                             nameKey="topic"
-                            label={({ topic, percent }) => `${topic}: ${(percent * 100).toFixed(0)}%`}
+                            label={({ topic, percent }) => `${topic || "Unknown"}: ${(percent * 100).toFixed(0)}%`}
                           >
-                            {mockStruggleAreas.map((entry, index) => (
+                            {(struggleTopics || []).map((entry, index) => (
                               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                           </Pie>
@@ -422,7 +445,11 @@ const ProfessorDashboard = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
-                    {mockClassData.map((cls) => (
+                    {[
+                      { id: 1, name: "Chemistry 101", students: 32, progress: 68 },
+                      { id: 2, name: "Advanced Organic Chemistry", students: 24, progress: 72 },
+                      { id: 3, name: "Chemical Thermodynamics", students: 18, progress: 55 }
+                    ].map((cls) => (
                       <div key={cls.id} className="border rounded-md p-4">
                         <div className="flex items-center justify-between">
                           <div>
