@@ -91,6 +91,7 @@ interface UserMenuProps {
   user: {
     username: string;
     fullName?: string | null;
+    email?: string;
     isProf?: boolean;
   };
   onLogout: () => void;
@@ -98,55 +99,109 @@ interface UserMenuProps {
 }
 
 function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
-  const initials = user.username.substring(0, 2).toUpperCase();
+  // Get initials from full name if available, otherwise use username
+  const getInitials = () => {
+    if (user.fullName) {
+      const nameParts = user.fullName.split(' ');
+      if (nameParts.length >= 2) {
+        return (nameParts[0][0] + nameParts[1][0]).toUpperCase();
+      }
+      return user.fullName.substring(0, 2).toUpperCase();
+    }
+    return user.username.substring(0, 2).toUpperCase();
+  };
+  
+  const initials = getInitials();
   const displayName = user.fullName || user.username;
   
   return (
     <div className="flex items-center">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-            <div className="rounded-full bg-primary text-white flex items-center justify-center w-full h-full">
-              <span className="text-sm font-medium">{initials}</span>
+          <Button variant="ghost" className="relative h-10 w-10 rounded-full border-2 border-primary hover:border-primary/80">
+            <div className="rounded-full bg-primary text-white flex items-center justify-center w-full h-full shadow">
+              <span className="text-sm font-bold">{initials}</span>
             </div>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56" align="end" forceMount>
-          <DropdownMenuLabel className="font-normal">
-            <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">{displayName}</p>
-              <p className="text-xs leading-none text-muted-foreground">
-                {user.username}
-              </p>
+        <DropdownMenuContent className="w-64" align="end" forceMount>
+          <DropdownMenuLabel className="font-normal py-3">
+            <div className="flex items-center space-x-3">
+              <div className="h-10 w-10 rounded-full bg-primary text-white flex items-center justify-center">
+                <span className="text-sm font-bold">{initials}</span>
+              </div>
+              <div className="flex flex-col">
+                <p className="text-sm font-medium leading-none">{displayName}</p>
+                <p className="text-xs leading-normal text-muted-foreground mt-1">
+                  {user.email || user.username}
+                </p>
+                {user.isProf && (
+                  <span className="inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 mt-1">
+                    Professor
+                  </span>
+                )}
+              </div>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
+            <Link href="/">
+              <a className="flex w-full cursor-pointer items-center py-2">
+                <span className="bg-primary/10 p-1 rounded mr-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9.31 9.31 5.438 13.18a1.5 1.5 0 0 0 0 2.122l5.263 5.262a1.5 1.5 0 0 0 2.121 0l5.263-5.262a1.5 1.5 0 0 0 0-2.121l-3.878-3.875"/><path d="m9.31 15.19 5.38-5.38M15 9h.01V9H15ZM9 15h.01V15H9Z"/></svg>
+                </span>
+                <span>Ask Chemistry Question</span>
+              </a>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
             <Link href="/progress">
-              <a className="flex w-full cursor-pointer items-center">
-                <User className="mr-2 h-4 w-4" />
+              <a className="flex w-full cursor-pointer items-center py-2">
+                <span className="bg-primary/10 p-1 rounded mr-2">
+                  <User className="h-4 w-4 text-primary" />
+                </span>
                 <span>My Progress</span>
               </a>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="cursor-pointer"
+            className="cursor-pointer py-2"
             onClick={onLogout}
             disabled={isLoggingOut}
           >
             {isLoggingOut ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <span className="bg-primary/10 p-1 rounded mr-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                </span>
                 <span>Logging out...</span>
               </>
             ) : (
               <>
-                <LogOut className="mr-2 h-4 w-4" />
+                <span className="bg-red-100 p-1 rounded mr-2">
+                  <LogOut className="h-4 w-4 text-red-600" />
+                </span>
                 <span>Log out</span>
               </>
             )}
           </DropdownMenuItem>
+          
+          {user.isProf && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/professor-dashboard">
+                  <a className="flex w-full cursor-pointer items-center py-2">
+                    <span className="bg-blue-100 p-1 rounded mr-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600"><path d="M18 8a4 4 0 0 0-8 0"></path><path d="M10 18a4 4 0 0 0 8 0"></path><circle cx="10" cy="8" r="4"></circle><circle cx="18" cy="18" r="4"></circle></svg>
+                    </span>
+                    <span>Professor Dashboard</span>
+                  </a>
+                </Link>
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <span className="ml-2 text-sm font-medium text-neutral-700 hidden md:block">
