@@ -94,8 +94,16 @@ export default function ClassEnrollment() {
   // Enroll in a class mutation
   const enrollMutation = useMutation({
     mutationFn: async (code: string) => {
-      const res = await apiRequest('POST', '/api/enroll', { classCode: code });
-      return await res.json();
+      try {
+        const res = await apiRequest('POST', '/api/enroll', { classCode: code });
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to enroll in class');
+        }
+        return await res.json();
+      } catch (error: any) {
+        throw new Error(error.message || 'Something went wrong');
+      }
     },
     onSuccess: () => {
       setClassCode('');
@@ -117,8 +125,16 @@ export default function ClassEnrollment() {
   // Create topic request mutation
   const createTopicRequestMutation = useMutation({
     mutationFn: async (requestData: { professorId: number; topic: string; description: string }) => {
-      const res = await apiRequest('POST', '/api/topic-requests', requestData);
-      return await res.json();
+      try {
+        const res = await apiRequest('POST', '/api/topic-requests', requestData);
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to submit topic request');
+        }
+        return await res.json();
+      } catch (error: any) {
+        throw new Error(error.message || 'Something went wrong');
+      }
     },
     onSuccess: () => {
       setNewTopic('');
