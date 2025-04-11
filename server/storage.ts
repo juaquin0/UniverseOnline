@@ -800,6 +800,84 @@ export class MemStorage implements IStorage {
       .slice(0, limit);
   }
 
+  // Class management methods
+  async createClass(insertClass: InsertClass): Promise<Class> {
+    const id = this.currentClassId++;
+    const now = new Date();
+    const classObj: Class = {
+      ...insertClass,
+      id,
+      createdAt: now
+    };
+    this.classes.set(id, classObj);
+    return classObj;
+  }
+
+  async getClassesByProfessorId(professorId: number): Promise<Class[]> {
+    return Array.from(this.classes.values())
+      .filter(c => c.professorId === professorId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getClassByCode(code: string): Promise<Class | undefined> {
+    return Array.from(this.classes.values())
+      .find(c => c.code === code);
+  }
+
+  // Enrollment methods
+  async createEnrollment(insertEnrollment: InsertEnrollment): Promise<Enrollment> {
+    const id = this.currentEnrollmentId++;
+    const now = new Date();
+    const enrollment: Enrollment = {
+      ...insertEnrollment,
+      id,
+      createdAt: now
+    };
+    this.enrollments.set(id, enrollment);
+    return enrollment;
+  }
+
+  async getEnrollment(studentId: number, classId: number): Promise<Enrollment | undefined> {
+    return Array.from(this.enrollments.values())
+      .find(e => e.studentId === studentId && e.classId === classId);
+  }
+
+  async getEnrollmentsByStudentId(studentId: number): Promise<(Enrollment & { class: Class })[]> {
+    const enrollments = Array.from(this.enrollments.values())
+      .filter(e => e.studentId === studentId);
+    
+    return enrollments.map(enrollment => {
+      const classObj = this.classes.get(enrollment.classId);
+      if (!classObj) {
+        throw new Error(`Class not found for enrollment: ${enrollment.id}`);
+      }
+      return {
+        ...enrollment,
+        class: classObj
+      };
+    });
+  }
+
+  // Topic request methods
+  async createTopicRequest(insertRequest: InsertTopicRequest): Promise<TopicRequest> {
+    const id = this.currentTopicRequestId++;
+    const now = new Date();
+    const topicRequest: TopicRequest = {
+      ...insertRequest,
+      id,
+      resolved: false,
+      createdAt: now
+    };
+    this.topicRequests.set(id, topicRequest);
+    return topicRequest;
+  }
+
+  async getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]> {
+    return Array.from(this.topicRequests.values())
+      .filter(tr => tr.professorId === professorId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
   // Initialize sample data
   private initializeSampleData() {
     // Create sample users
@@ -807,6 +885,9 @@ export class MemStorage implements IStorage {
       username: "student",
       password: "password123",
       email: "student@example.com",
+      firstName: "Sample",
+      lastName: "Student",
+      fullName: "Sample Student",
       isProf: false,
     };
     
@@ -814,11 +895,50 @@ export class MemStorage implements IStorage {
       username: "professor",
       password: "password123",
       email: "professor@example.com",
+      firstName: "Sample",
+      lastName: "Professor",
+      fullName: "Sample Professor",
       isProf: true,
     };
     
     this.createUser(student as any);
     this.createUser(professor as any);
+    
+    // Create sample class
+    const sampleClass = {
+      professorId: 2, // Professor user ID
+      name: "Introduction to Chemistry",
+      description: "An introductory course covering basic chemistry concepts",
+      code: "CHEM101"
+    };
+    
+    this.createClass(sampleClass as any).then(classObj => {
+      // Create sample enrollment
+      this.createEnrollment({
+        studentId: 1, // Student user ID
+        classId: classObj.id
+      });
+    });
+    
+    // Create sample topic requests
+    const sampleTopicRequests = [
+      {
+        studentId: 1,
+        professorId: 2,
+        topic: "Organic Chemistry",
+        description: "I'm struggling with reactions involving carbon rings"
+      },
+      {
+        studentId: 1,
+        professorId: 2,
+        topic: "Balancing Equations",
+        description: "Need help with understanding redox reactions"
+      }
+    ];
+    
+    sampleTopicRequests.forEach(request => {
+      this.createTopicRequest(request as any);
+    });
 
     // Create sample questions, answers, hints, and resources
     const sampleQuestions = [
