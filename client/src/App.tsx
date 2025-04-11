@@ -10,6 +10,7 @@ import BrowseQuestions from "@/pages/BrowseQuestions";
 import MyProgress from "@/pages/MyProgress";
 import ProfessorDashboard from "@/pages/ProfessorDashboard";
 import ClassEnrollment from "@/pages/ClassEnrollment";
+import ClassDetails from "@/pages/ClassDetails";
 import ChemistryQuiz from "@/pages/ChemistryQuiz";
 import ChemistryQuizApp from "@/pages/ChemistryQuizApp";
 import AuthPage from "@/pages/auth-page";
@@ -34,6 +35,11 @@ function Router() {
         professorRequired={true}
       />
       <ProtectedRoute path="/class-enrollment" component={ClassEnrollment} />
+      <ProtectedRoute 
+        path="/class/:id" 
+        component={ClassDetails}
+        professorRequired={true}
+      />
       <Route path="/auth" component={AuthPage} />
       <Route path="/quiz-app" component={ChemistryQuizApp} />
       <Route path="/original-app" component={OriginalAppLayout} />

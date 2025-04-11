@@ -74,11 +74,32 @@ export interface IStorage {
   createClass(classData: InsertClass): Promise<Class>;
   getClassesByProfessorId(professorId: number): Promise<Class[]>;
   getClassByCode(code: string): Promise<Class | undefined>;
+  getClass(id: number): Promise<Class | undefined>;
   
   // Enrollment management
   createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment>;
   getEnrollment(studentId: number, classId: number): Promise<Enrollment | undefined>;
   getEnrollmentsByStudentId(studentId: number): Promise<(Enrollment & { class: Class })[]>;
+  
+  // Student management
+  getStudentsByClassId(classId: number): Promise<User[]>;
+  isStudentInProfessorClass(studentId: number, professorId: number): Promise<boolean>;
+  
+  // Student performance analytics
+  getStudentStruggles(studentId: number): Promise<{ 
+    topic: string; 
+    requestCount: number; 
+    questionCount: number;
+    averageCompletionTime: number;
+    completedWithHelp: number;
+    severityLevel: 'low' | 'medium' | 'high';
+  }[]>;
+  getClassStruggleTopics(classId: number): Promise<{ 
+    topic: string; 
+    count: number; 
+    percentOfStudents: number;
+    averageSeverity: number;
+  }[]>;
   
   // Topic request management
   createTopicRequest(request: InsertTopicRequest): Promise<TopicRequest>;
@@ -431,6 +452,173 @@ export class DatabaseStorage implements IStorage {
     return classObj;
   }
   
+  async getClass(id: number): Promise<Class | undefined> {
+    const [classObj] = await db.select()
+      .from(classes)
+      .where(eq(classes.id, id));
+    return classObj;
+  }
+  
+  // Student management methods
+  async getStudentsByClassId(classId: number): Promise<User[]> {
+    const enrolledUsers = await db.select({
+      user: users
+    })
+      .from(enrollments)
+      .innerJoin(users, eq(enrollments.studentId, users.id))
+      .where(eq(enrollments.classId, classId));
+    
+    return enrolledUsers.map(item => item.user);
+  }
+  
+  async isStudentInProfessorClass(studentId: number, professorId: number): Promise<boolean> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(enrollments)
+      .innerJoin(classes, eq(enrollments.classId, classes.id))
+      .where(
+        and(
+          eq(enrollments.studentId, studentId),
+          eq(classes.professorId, professorId)
+        )
+      );
+    
+    return result[0].count > 0;
+  }
+  
+  // Student analytics methods
+  async getStudentStruggles(studentId: number): Promise<{ 
+    topic: string; 
+    requestCount: number; 
+    questionCount: number;
+    averageCompletionTime: number;
+    completedWithHelp: number;
+    severityLevel: 'low' | 'medium' | 'high';
+  }[]> {
+    // Collect data from question history to analyze struggles
+    const history = await db.execute(
+      `SELECT 
+        qh.topic, 
+        COUNT(*) as question_count,
+        COUNT(CASE WHEN qh.complete_answer IS NOT NULL THEN 1 END) as completed_with_help,
+        AVG(EXTRACT(EPOCH FROM (qh.updated_at - qh.created_at))) as avg_completion_time,
+        COUNT(pr.id) as request_count
+      FROM question_history qh
+      LEFT JOIN professor_requests pr ON qh.id = pr.question_history_id
+      WHERE qh.user_id = $1 AND qh.topic IS NOT NULL
+      GROUP BY qh.topic
+      ORDER BY request_count DESC, question_count DESC`,
+      [studentId]
+    );
+    
+    // Map the raw results to the expected format with severity level calculation
+    return (history.rows || []).map(row => {
+      // Calculate severity based on multiple factors
+      let severityScore = 0;
+      
+      // Factor 1: How many requests for help
+      if (row.request_count > 5) severityScore += 3;
+      else if (row.request_count > 2) severityScore += 2;
+      else if (row.request_count > 0) severityScore += 1;
+      
+      // Factor 2: Percentage of questions needing complete answers
+      const helpPercentage = row.question_count > 0 ? row.completed_with_help / row.question_count : 0;
+      if (helpPercentage > 0.7) severityScore += 3;
+      else if (helpPercentage > 0.4) severityScore += 2;
+      else if (helpPercentage > 0.2) severityScore += 1;
+      
+      // Factor 3: Average time spent (over 5 minutes is concerning)
+      if (row.avg_completion_time > 900) severityScore += 3; // Over 15 minutes
+      else if (row.avg_completion_time > 600) severityScore += 2; // Over 10 minutes
+      else if (row.avg_completion_time > 300) severityScore += 1; // Over 5 minutes
+      
+      // Determine severity level
+      let severityLevel: 'low' | 'medium' | 'high' = 'low';
+      if (severityScore >= 6) severityLevel = 'high';
+      else if (severityScore >= 3) severityLevel = 'medium';
+      
+      return {
+        topic: row.topic,
+        requestCount: parseInt(row.request_count) || 0,
+        questionCount: parseInt(row.question_count) || 0,
+        averageCompletionTime: parseFloat(row.avg_completion_time) || 0,
+        completedWithHelp: parseInt(row.completed_with_help) || 0,
+        severityLevel
+      };
+    });
+  }
+  
+  async getClassStruggleTopics(classId: number): Promise<{ 
+    topic: string; 
+    count: number; 
+    percentOfStudents: number;
+    averageSeverity: number;
+  }[]> {
+    // Get total number of students in the class
+    const totalStudentsResult = await db.select({ count: sql<number>`count(*)` })
+      .from(enrollments)
+      .where(eq(enrollments.classId, classId));
+    
+    const totalStudents = parseInt(totalStudentsResult[0].count.toString());
+    
+    if (totalStudents === 0) {
+      return [];
+    }
+    
+    // Collect struggle data across all students in the class
+    const result = await db.execute(
+      `WITH class_students AS (
+        SELECT student_id 
+        FROM enrollments 
+        WHERE class_id = $1
+      ),
+      struggle_data AS (
+        SELECT 
+          qh.topic,
+          qh.user_id,
+          COUNT(*) as question_count,
+          COUNT(CASE WHEN qh.complete_answer IS NOT NULL THEN 1 END) as completed_with_help,
+          COUNT(pr.id) as request_count
+        FROM question_history qh
+        LEFT JOIN professor_requests pr ON qh.id = pr.question_history_id
+        WHERE qh.user_id IN (SELECT student_id FROM class_students)
+          AND qh.topic IS NOT NULL
+        GROUP BY qh.topic, qh.user_id
+      ),
+      student_counts AS (
+        SELECT
+          topic,
+          COUNT(DISTINCT user_id) as student_count,
+          SUM(question_count) as total_questions,
+          SUM(completed_with_help) as total_completed_with_help,
+          SUM(request_count) as total_requests
+        FROM struggle_data
+        GROUP BY topic
+      )
+      SELECT
+        topic,
+        student_count,
+        total_questions,
+        total_completed_with_help,
+        total_requests,
+        (student_count::float / $2) * 100 as percent_of_students,
+        (total_requests::float / NULLIF(total_questions, 0)) * 3 + 
+        (total_completed_with_help::float / NULLIF(total_questions, 0)) * 5 as severity_score
+      FROM student_counts
+      ORDER BY severity_score DESC, student_count DESC`,
+      [classId, totalStudents]
+    );
+    
+    // Map the raw results to the expected format
+    return (result.rows || []).map(row => {
+      return {
+        topic: row.topic,
+        count: parseInt(row.total_questions) || 0,
+        percentOfStudents: parseFloat(row.percent_of_students) || 0,
+        averageSeverity: parseFloat(row.severity_score) || 0
+      };
+    });
+  }
+  
   // Enrollment management methods
   async createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment> {
     const [newEnrollment] = await db.insert(enrollments).values(enrollment).returning();
@@ -729,6 +917,98 @@ export class MemStorage implements IStorage {
   async getResourcesByQuestionId(questionId: number): Promise<Resource[]> {
     return Array.from(this.resources.values())
       .filter(resource => resource.questionId === questionId);
+  }
+  
+  // Class management methods
+  async getClass(id: number): Promise<Class | undefined> {
+    return this.classes.get(id);
+  }
+  
+  // Student management methods
+  async getStudentsByClassId(classId: number): Promise<User[]> {
+    const enrolledStudentIds = Array.from(this.enrollments.values())
+      .filter(enrollment => enrollment.classId === classId)
+      .map(enrollment => enrollment.studentId);
+    
+    return Array.from(this.users.values())
+      .filter(user => enrolledStudentIds.includes(user.id));
+  }
+  
+  async isStudentInProfessorClass(studentId: number, professorId: number): Promise<boolean> {
+    // Get all classes taught by the professor
+    const professorClassIds = Array.from(this.classes.values())
+      .filter(classObj => classObj.professorId === professorId)
+      .map(classObj => classObj.id);
+    
+    // Check if the student is enrolled in any of those classes
+    return Array.from(this.enrollments.values())
+      .some(enrollment => 
+        enrollment.studentId === studentId && 
+        professorClassIds.includes(enrollment.classId)
+      );
+  }
+  
+  // Student analytics methods
+  async getStudentStruggles(studentId: number): Promise<{ 
+    topic: string; 
+    requestCount: number; 
+    questionCount: number;
+    averageCompletionTime: number;
+    completedWithHelp: number;
+    severityLevel: 'low' | 'medium' | 'high';
+  }[]> {
+    // In-memory implementation doesn't track this data in detail
+    // Return simulated data for demonstration purposes
+    return [
+      {
+        topic: "Chemical Bonds",
+        requestCount: 3,
+        questionCount: 5,
+        averageCompletionTime: 420, // 7 minutes in seconds
+        completedWithHelp: 2,
+        severityLevel: 'medium'
+      },
+      {
+        topic: "Stoichiometry",
+        requestCount: 5,
+        questionCount: 8,
+        averageCompletionTime: 540, // 9 minutes in seconds
+        completedWithHelp: 4,
+        severityLevel: 'high'
+      }
+    ];
+  }
+  
+  async getClassStruggleTopics(classId: number): Promise<{ 
+    topic: string; 
+    count: number; 
+    percentOfStudents: number;
+    averageSeverity: number;
+  }[]> {
+    // In-memory implementation doesn't track this data in detail
+    // Return simulated data for demonstration purposes
+    const enrolledStudentCount = Array.from(this.enrollments.values())
+      .filter(enrollment => enrollment.classId === classId)
+      .length;
+    
+    if (enrolledStudentCount === 0) {
+      return [];
+    }
+    
+    return [
+      {
+        topic: "Chemical Bonds",
+        count: 15,
+        percentOfStudents: 60,
+        averageSeverity: 3.2
+      },
+      {
+        topic: "Stoichiometry",
+        count: 22,
+        percentOfStudents: 80,
+        averageSeverity: 4.7
+      }
+    ];
   }
 
   // Professor request methods

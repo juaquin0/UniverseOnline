@@ -451,6 +451,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  apiRouter.get('/analytics/class/:classId/struggle-topics', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const classId = parseInt(req.params.classId);
+      if (isNaN(classId)) {
+        return res.status(400).json({ message: "Invalid class ID" });
+      }
+      
+      // Make sure the professor owns this class
+      const classObj = await storage.getClass(classId);
+      if (!classObj || classObj.professorId !== (req.user as any).id) {
+        return res.status(403).json({ message: "Not authorized to access this class" });
+      }
+      
+      const struggleTopics = await storage.getClassStruggleTopics(classId);
+      res.json(struggleTopics);
+    } catch (error) {
+      console.error('Error fetching class struggle topics:', error);
+      res.status(500).json({ message: "Failed to fetch class struggle topics" });
+    }
+  });
+  
+  apiRouter.get('/analytics/class/:classId/students', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const classId = parseInt(req.params.classId);
+      if (isNaN(classId)) {
+        return res.status(400).json({ message: "Invalid class ID" });
+      }
+      
+      // Make sure the professor owns this class
+      const classObj = await storage.getClass(classId);
+      if (!classObj || classObj.professorId !== (req.user as any).id) {
+        return res.status(403).json({ message: "Not authorized to access this class" });
+      }
+      
+      const students = await storage.getStudentsByClassId(classId);
+      res.json(students);
+    } catch (error) {
+      console.error('Error fetching students for class:', error);
+      res.status(500).json({ message: "Failed to fetch students for class" });
+    }
+  });
+  
+  apiRouter.get('/analytics/student/:studentId/struggles', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      if (isNaN(studentId)) {
+        return res.status(400).json({ message: "Invalid student ID" });
+      }
+      
+      // Verify this student is enrolled in one of the professor's classes
+      const professorId = (req.user as any).id;
+      const studentIsInProfessorClass = await storage.isStudentInProfessorClass(studentId, professorId);
+      
+      if (!studentIsInProfessorClass) {
+        return res.status(403).json({ message: "Not authorized to access this student's data" });
+      }
+      
+      const struggles = await storage.getStudentStruggles(studentId);
+      res.json(struggles);
+    } catch (error) {
+      console.error('Error fetching student struggles:', error);
+      res.status(500).json({ message: "Failed to fetch student struggles" });
+    }
+  });
+  
   apiRouter.get('/analytics/popular-questions', async (req: Request, res: Response) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
@@ -501,6 +566,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching classes:', error);
       res.status(500).json({ message: 'Error fetching classes' });
+    }
+  });
+  
+  apiRouter.get('/classes/:id', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const classId = parseInt(req.params.id);
+      if (isNaN(classId)) {
+        return res.status(400).json({ message: 'Invalid class ID' });
+      }
+      
+      const classObj = await storage.getClass(classId);
+      
+      if (!classObj) {
+        return res.status(404).json({ message: 'Class not found' });
+      }
+      
+      // Check if user has access to this class
+      if ((req.user as any).isProf) {
+        // Professors can only access their own classes
+        if (classObj.professorId !== (req.user as any).id) {
+          return res.status(403).json({ message: 'Not authorized to access this class' });
+        }
+      } else {
+        // Students can only access classes they're enrolled in
+        const enrollment = await storage.getEnrollment((req.user as any).id, classId);
+        if (!enrollment) {
+          return res.status(403).json({ message: 'Not enrolled in this class' });
+        }
+      }
+      
+      res.json(classObj);
+    } catch (error) {
+      console.error('Error fetching class:', error);
+      res.status(500).json({ message: 'Error fetching class' });
     }
   });
 
