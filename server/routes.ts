@@ -104,7 +104,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.post('/auth/register', async (req: Request, res: Response, next: NextFunction) => {
     try {
       // We're going to validate these fields manually
-      const { username, email, password, confirmPassword, fullName, isProf } = req.body;
+      const { 
+        username, 
+        email, 
+        password, 
+        confirmPassword, 
+        firstName, 
+        lastName, 
+        isProf 
+      } = req.body;
       
       // Basic validation
       if (!username || !email || !password) {
@@ -129,12 +137,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Hash password
       const hashedPassword = await hashPassword(password);
       
-      // Create user with just the fields we need
+      // Build fullName from firstName and lastName for backward compatibility
+      const fullName = `${firstName || ''} ${lastName || ''}`.trim() || null;
+
       const user = await storage.createUser({
         username,
         email,
         password: hashedPassword,
-        fullName: fullName || null,
+        firstName: firstName || null,
+        lastName: lastName || null,
+        fullName, // Keep for backward compatibility
         isProf: isProf || false
       });
       
@@ -225,24 +237,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
   apiRouter.post('/users', async (req: Request, res: Response) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
-      const existingUser = await storage.getUserByUsername(userData.username);
+      // We're going to validate these fields manually for more control
+      const { 
+        username, 
+        email, 
+        password,
+        confirmPassword,
+        firstName,
+        lastName,
+        isProf 
+      } = req.body;
+      
+      // Basic validation
+      if (!username || !email || !password) {
+        return res.status(400).json({ message: "Username, email, and password are required" });
+      }
+      
+      if (password !== confirmPassword) {
+        return res.status(400).json({ message: "Passwords don't match" });
+      }
+      
+      const existingUser = await storage.getUserByUsername(username);
       
       if (existingUser) {
         return res.status(409).json({ message: "Username already exists" });
       }
       
-      const user = await storage.createUser(userData);
-      const { password, ...userWithoutPassword } = user;
+      const existingEmail = await storage.getUserByEmail(email);
+      if (existingEmail) {
+        return res.status(409).json({ message: "Email already exists" });
+      }
+      
+      // Hash password
+      const hashedPassword = await hashPassword(password);
+      
+      // Build fullName from firstName and lastName for backward compatibility
+      const fullName = `${firstName || ''} ${lastName || ''}`.trim() || null;
+      
+      const user = await storage.createUser({
+        username,
+        email,
+        password: hashedPassword,
+        firstName: firstName || null, 
+        lastName: lastName || null,
+        fullName,
+        isProf: isProf || false
+      });
+      
+      const { password: _, ...userWithoutPassword } = user;
       
       res.status(201).json(userWithoutPassword);
     } catch (error) {
-      if (error instanceof Error) {
-        const validationError = fromZodError(error);
-        res.status(400).json({ message: validationError.message });
-      } else {
-        res.status(500).json({ message: "Failed to create user" });
-      }
+      console.error("User creation error:", error);
+      res.status(500).json({ message: "Failed to create user" });
     }
   });
   

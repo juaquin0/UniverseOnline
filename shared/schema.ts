@@ -140,14 +140,21 @@ export const professorRequestsRelations = relations(professorRequests, ({ one })
 
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users)
-  .omit({ id: true, createdAt: true })
-  .extend({
-    confirmPassword: z.string().min(6)
-  })
-  .refine(data => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"]
-  });
+  .omit({ id: true, createdAt: true });
+
+// Create a separate schema for user registration with confirmPassword
+export const registrationSchema = z.object({
+  username: z.string().min(3),
+  email: z.string().email(),
+  password: z.string().min(6),
+  confirmPassword: z.string().min(6),
+  firstName: z.string().nullable().optional(),
+  lastName: z.string().nullable().optional(),
+  isProf: z.boolean().optional()
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
+});
 
 export const insertSessionSchema = createInsertSchema(sessions).omit({ id: true, createdAt: true });
 export const insertQuestionHistorySchema = createInsertSchema(questionHistory).omit({ id: true, createdAt: true });
@@ -160,6 +167,7 @@ export const insertProfessorRequestSchema = createInsertSchema(professorRequests
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type Registration = z.infer<typeof registrationSchema>;
 
 export type Session = typeof sessions.$inferSelect;
 export type InsertSession = z.infer<typeof insertSessionSchema>;

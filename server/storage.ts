@@ -86,18 +86,96 @@ export class DatabaseStorage implements IStorage {
   
   // User methods
   async getUser(id: number): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    try {
+      const [user] = await db.select().from(users).where(eq(users.id, id));
+      return user;
+    } catch (error) {
+      console.error("Database error in getUser:", error);
+      // Perform a raw query to bypass schema validation errors
+      const result = await db.execute(
+        `SELECT id, username, password, email, full_name, is_prof, created_at 
+         FROM users 
+         WHERE id = $1`,
+        [id]
+      );
+      
+      if (!result.rows || result.rows.length === 0) return undefined;
+      
+      const row = result.rows[0];
+      return {
+        id: row.id,
+        username: row.username,
+        password: row.password,
+        email: row.email,
+        fullName: row.full_name,
+        firstName: null, // Add default values
+        lastName: null,  // Add default values
+        isProf: row.is_prof,
+        createdAt: row.created_at
+      };
+    }
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
+    try {
+      const [user] = await db.select().from(users).where(eq(users.username, username));
+      return user;
+    } catch (error) {
+      console.error("Database error in getUserByUsername:", error);
+      // Perform a raw query to bypass schema validation errors
+      const result = await db.execute(
+        `SELECT id, username, password, email, full_name, is_prof, created_at 
+         FROM users 
+         WHERE username = $1`,
+        [username]
+      );
+      
+      if (!result.rows || result.rows.length === 0) return undefined;
+      
+      const row = result.rows[0];
+      return {
+        id: row.id,
+        username: row.username,
+        password: row.password,
+        email: row.email,
+        fullName: row.full_name,
+        firstName: null, // Add default values
+        lastName: null,  // Add default values
+        isProf: row.is_prof,
+        createdAt: row.created_at
+      };
+    }
   }
   
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
+    try {
+      const [user] = await db.select().from(users).where(eq(users.email, email));
+      return user;
+    } catch (error) {
+      console.error("Database error in getUserByEmail:", error);
+      // Perform a raw query to bypass schema validation errors
+      const result = await db.execute(
+        `SELECT id, username, password, email, full_name, is_prof, created_at 
+         FROM users 
+         WHERE email = $1`,
+        [email]
+      );
+      
+      if (!result.rows || result.rows.length === 0) return undefined;
+      
+      const row = result.rows[0];
+      return {
+        id: row.id,
+        username: row.username,
+        password: row.password,
+        email: row.email,
+        fullName: row.full_name,
+        firstName: null, // Add default values
+        lastName: null,  // Add default values
+        isProf: row.is_prof,
+        createdAt: row.created_at
+      };
+    }
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
