@@ -11,11 +11,12 @@ import MyProgress from "@/pages/MyProgress";
 import ProfessorDashboard from "@/pages/ProfessorDashboard";
 import ChemistryQuiz from "@/pages/ChemistryQuiz";
 import ChemistryQuizApp from "@/pages/ChemistryQuizApp";
+import AuthPage from "@/pages/auth-page";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { AuthProvider } from "@/hooks/use-auth";
 
 import React from "react";
-import Login from "./components/Login";
 
 function Router() {
   // Using the AI-powered question interface as the main component
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/" component={AskQuestionAI} />
       <Route path="/ai-help" component={AskQuestionAI} />
       <Route path="/progress" component={MyProgress} />
+      <Route path="/auth" component={AuthPage} />
       <Route path="/quiz-app" component={ChemistryQuizApp} />
       <Route path="/original-app" component={OriginalAppLayout} />
       <Route component={NotFound} />
@@ -53,8 +55,10 @@ function OriginalAppLayout() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
-      <Toaster />
+      <AuthProvider>
+        <Router />
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

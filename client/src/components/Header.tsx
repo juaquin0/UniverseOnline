@@ -1,9 +1,22 @@
 import { Link, useLocation } from "wouter";
+import { useState } from "react";
 import ChemLogo from "./ChemLogo";
 import UniVerseLogo from "@/assets/UniVerseAIOnlinev2.png";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Loader2, LogOut, User } from "lucide-react";
 
 const Header = () => {
   const [location] = useLocation();
+  const { user, isLoading, logoutMutation } = useAuth();
   
   return (
     <header>
@@ -24,34 +37,39 @@ const Header = () => {
 
             <div className="flex items-center">
               <div className="hidden md:block">
-                <Link href="/resource">
-                  <a className="ml-4 px-3 py-2 rounded-md text-sm font-medium text-neutral-600 hover:text-neutral-800">
-                    Resources
+                <Link href="/">
+                  <a className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                    Ask AI
                   </a>
                 </Link>
-                <Link href="/help">
-                  <a className="ml-4 px-3 py-2 rounded-md text-sm font-medium text-neutral-600 hover:text-neutral-800">
-                    Help
+                <Link href="/progress">
+                  <a className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/progress' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                    My Progress
                   </a>
                 </Link>
               </div>
 
               <div className="ml-4 relative flex-shrink-0">
-                <div className="flex items-center">
-                  <button
-                    type="button"
-                    className="bg-white rounded-full flex text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-                    id="user-menu-button"
-                  >
-                    <span className="sr-only">Open user menu</span>
-                    <div className="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center">
-                      <span className="text-sm font-medium">JS</span>
-                    </div>
-                  </button>
-                  <span className="ml-2 text-sm font-medium text-neutral-700 hidden md:block">
-                    John Student
-                  </span>
-                </div>
+                {isLoading ? (
+                  <div className="h-8 w-8 flex items-center justify-center">
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                  </div>
+                ) : user ? (
+                  <UserMenu user={user} onLogout={() => logoutMutation.mutate()} isLoggingOut={logoutMutation.isPending} />
+                ) : (
+                  <div className="flex items-center space-x-2">
+                    <Link href="/auth">
+                      <Button variant="ghost" size="sm">
+                        Log In
+                      </Button>
+                    </Link>
+                    <Link href="/auth">
+                      <Button variant="default" size="sm">
+                        Sign Up
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -68,5 +86,74 @@ const Header = () => {
     </header>
   );
 };
+
+interface UserMenuProps {
+  user: {
+    username: string;
+    fullName?: string | null;
+    isProf?: boolean;
+  };
+  onLogout: () => void;
+  isLoggingOut: boolean;
+}
+
+function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
+  const initials = user.username.substring(0, 2).toUpperCase();
+  const displayName = user.fullName || user.username;
+  
+  return (
+    <div className="flex items-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+            <div className="rounded-full bg-primary text-white flex items-center justify-center w-full h-full">
+              <span className="text-sm font-medium">{initials}</span>
+            </div>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56" align="end" forceMount>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">{displayName}</p>
+              <p className="text-xs leading-none text-muted-foreground">
+                {user.username}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/progress">
+              <a className="flex w-full cursor-pointer items-center">
+                <User className="mr-2 h-4 w-4" />
+                <span>My Progress</span>
+              </a>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onClick={onLogout}
+            disabled={isLoggingOut}
+          >
+            {isLoggingOut ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <span>Logging out...</span>
+              </>
+            ) : (
+              <>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
+              </>
+            )}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="ml-2 text-sm font-medium text-neutral-700 hidden md:block">
+        {displayName}
+      </span>
+    </div>
+  );
+}
 
 export default Header;

@@ -103,29 +103,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register route
   apiRouter.post('/auth/register', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      // We're going to validate these fields manually
+      const { username, email, password, confirmPassword, fullName, isProf } = req.body;
+      
+      // Basic validation
+      if (!username || !email || !password) {
+        return res.status(400).json({ message: "Username, email, and password are required" });
+      }
+      
+      if (password !== confirmPassword) {
+        return res.status(400).json({ message: "Passwords don't match" });
+      }
       
       // Check if user exists
-      const existingUsername = await storage.getUserByUsername(userData.username);
+      const existingUsername = await storage.getUserByUsername(username);
       if (existingUsername) {
         return res.status(409).json({ message: "Username already exists" });
       }
       
-      const existingEmail = await storage.getUserByEmail(userData.email);
+      const existingEmail = await storage.getUserByEmail(email);
       if (existingEmail) {
         return res.status(409).json({ message: "Email already exists" });
       }
       
       // Hash password
-      const hashedPassword = await hashPassword(userData.password);
+      const hashedPassword = await hashPassword(password);
       
-      // Remove confirmPassword as it's not part of the database schema
-      const { confirmPassword, ...userToSave } = userData;
-      
-      // Create user
+      // Create user with just the fields we need
       const user = await storage.createUser({
-        ...userToSave,
+        username,
+        email,
         password: hashedPassword,
+        fullName: fullName || null,
+        isProf: isProf || false
       });
       
       // Log user in automatically
@@ -137,12 +147,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(201).json(userWithoutPassword);
       });
     } catch (error) {
-      if (error instanceof Error) {
-        const validationError = fromZodError(error);
-        res.status(400).json({ message: validationError.message });
-      } else {
-        res.status(500).json({ message: "Failed to register user" });
-      }
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Failed to register user" });
     }
   });
   
