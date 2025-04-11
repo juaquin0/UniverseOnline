@@ -36,7 +36,7 @@ const Header = () => {
             <div className="flex items-center">
               <div className="hidden md:block">
                 <Link href="/" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
-                  Ask AI
+                  Ask a Question
                 </Link>
                 <Link href="/progress" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/progress' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
                   My Progress
@@ -143,7 +143,7 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
                 <span className="bg-primary/10 p-1 rounded mr-2">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9.31 9.31 5.438 13.18a1.5 1.5 0 0 0 0 2.122l5.263 5.262a1.5 1.5 0 0 0 2.121 0l5.263-5.262a1.5 1.5 0 0 0 0-2.121l-3.878-3.875"/><path d="m9.31 15.19 5.38-5.38M15 9h.01V9H15ZM9 15h.01V15H9Z"/></svg>
                 </span>
-                <span>Ask Chemistry Question</span>
+                <span>Ask a Question</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
