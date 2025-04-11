@@ -1,14 +1,49 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  email: text("email").notNull().unique(),
+  fullName: text("full_name"),
   isProf: boolean("is_prof").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const usersRelations = relations(users, ({ many }) => ({
+  questionHistory: many(questionHistory),
+  questions: many(questions)
+}));
+
+// Session table needed for authentication
+export const sessions = pgTable("sessions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  sessionToken: text("session_token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Table to track user's question history
+export const questionHistory = pgTable("question_history", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  question: text("question").notNull(),
+  topic: text("topic"),
+  aiResponse: json("ai_response").notNull(), // Store the structured AI response
+  completeAnswer: json("complete_answer"), // Store the complete answer if requested
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const questionHistoryRelations = relations(questionHistory, ({ one }) => ({
+  user: one(users, {
+    fields: [questionHistory.userId],
+    references: [users.id],
+  }),
+}));
 
 export const questions = pgTable("questions", {
   id: serial("id").primaryKey(),
@@ -19,6 +54,17 @@ export const questions = pgTable("questions", {
   views: integer("views").default(0).notNull(),
 });
 
+export const questionsRelations = relations(questions, ({ one, many }) => ({
+  user: one(users, {
+    fields: [questions.userId],
+    references: [users.id],
+  }),
+  answers: many(answers),
+  hints: many(hints),
+  resources: many(resources),
+  professorRequests: many(professorRequests),
+}));
+
 export const answers = pgTable("answers", {
   id: serial("id").primaryKey(),
   questionId: integer("question_id").references(() => questions.id).notNull(),
@@ -26,6 +72,13 @@ export const answers = pgTable("answers", {
   helpful: boolean("helpful"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const answersRelations = relations(answers, ({ one }) => ({
+  question: one(questions, {
+    fields: [answers.questionId],
+    references: [questions.id],
+  }),
+}));
 
 export const hints = pgTable("hints", {
   id: serial("id").primaryKey(),
@@ -36,6 +89,13 @@ export const hints = pgTable("hints", {
   link: text("link"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const hintsRelations = relations(hints, ({ one }) => ({
+  question: one(questions, {
+    fields: [hints.questionId],
+    references: [questions.id],
+  }),
+}));
 
 export const resources = pgTable("resources", {
   id: serial("id").primaryKey(),
@@ -48,6 +108,13 @@ export const resources = pgTable("resources", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const resourcesRelations = relations(resources, ({ one }) => ({
+  question: one(questions, {
+    fields: [resources.questionId],
+    references: [questions.id],
+  }),
+}));
+
 export const professorRequests = pgTable("professor_requests", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").references(() => users.id),
@@ -58,8 +125,30 @@ export const professorRequests = pgTable("professor_requests", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const professorRequestsRelations = relations(professorRequests, ({ one }) => ({
+  user: one(users, {
+    fields: [professorRequests.userId],
+    references: [users.id],
+  }),
+  question: one(questions, {
+    fields: [professorRequests.questionId],
+    references: [questions.id],
+  }),
+}));
+
 // Insert schemas
-export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
+export const insertUserSchema = createInsertSchema(users)
+  .omit({ id: true, createdAt: true })
+  .extend({
+    confirmPassword: z.string().min(6)
+  })
+  .refine(data => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"]
+  });
+
+export const insertSessionSchema = createInsertSchema(sessions).omit({ id: true, createdAt: true });
+export const insertQuestionHistorySchema = createInsertSchema(questionHistory).omit({ id: true, createdAt: true });
 export const insertQuestionSchema = createInsertSchema(questions).omit({ id: true, createdAt: true, views: true });
 export const insertAnswerSchema = createInsertSchema(answers).omit({ id: true, createdAt: true });
 export const insertHintSchema = createInsertSchema(hints).omit({ id: true, createdAt: true });
@@ -69,6 +158,12 @@ export const insertProfessorRequestSchema = createInsertSchema(professorRequests
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type Session = typeof sessions.$inferSelect;
+export type InsertSession = z.infer<typeof insertSessionSchema>;
+
+export type QuestionHistoryEntry = typeof questionHistory.$inferSelect;
+export type InsertQuestionHistoryEntry = z.infer<typeof insertQuestionHistorySchema>;
 
 export type Question = typeof questions.$inferSelect;
 export type InsertQuestion = z.infer<typeof insertQuestionSchema>;

@@ -52,7 +52,7 @@ const AIQuestionForm = ({ onQuestionSubmitted }: AIQuestionFormProps) => {
         
         <form onSubmit={handleSubmit}>
           <Textarea
-            placeholder="Ex: How to identify each of the Intermolecular Forces (IMFs) in a molecule?"
+            placeholder="Ex: How to identify the Intermolecular Forces (IMFs) in a molecule?"
             className="min-h-32 mb-4 resize-none"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}

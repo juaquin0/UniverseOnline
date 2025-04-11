@@ -4,14 +4,32 @@ import {
   answers, type Answer, type InsertAnswer,
   hints, type Hint, type InsertHint,
   resources, type Resource, type InsertResource,
-  professorRequests, type ProfessorRequest, type InsertProfessorRequest
+  professorRequests, type ProfessorRequest, type InsertProfessorRequest,
+  questionHistory, type QuestionHistoryEntry, type InsertQuestionHistoryEntry,
+  sessions, type Session, type InsertSession
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, sql } from "drizzle-orm";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
+import { randomBytes } from "crypto";
 
 export interface IStorage {
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Session operations
+  createSession(userId: number): Promise<Session>;
+  getSessionByToken(token: string): Promise<Session | undefined>;
+  removeSession(token: string): Promise<void>;
+  
+  // Question history operations for logged-in users
+  createQuestionHistoryEntry(entry: InsertQuestionHistoryEntry): Promise<QuestionHistoryEntry>;
+  getQuestionHistoryByUserId(userId: number, limit?: number): Promise<QuestionHistoryEntry[]>;
   
   // Question operations
   createQuestion(question: InsertQuestion): Promise<Question>;
@@ -48,24 +66,266 @@ export interface IStorage {
   // Analytics
   getStudentStruggleTopics(): Promise<{ topic: string; count: number }[]>;
   getMostViewedQuestions(limit?: number): Promise<Question[]>;
+  
+  // Session store for express-session
+  sessionStore: session.Store;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private questions: Map<number, Question>;
-  private answers: Map<number, Answer>;
-  private hints: Map<number, Hint>;
-  private resources: Map<number, Resource>;
-  private professorRequests: Map<number, ProfessorRequest>;
+// Database storage implementation
+export class DatabaseStorage implements IStorage {
+  sessionStore: session.Store;
   
-  private currentUserId: number;
-  private currentQuestionId: number;
-  private currentAnswerId: number;
-  private currentHintId: number;
-  private currentResourceId: number;
-  private currentProfessorRequestId: number;
-
   constructor() {
+    const PostgresStore = connectPg(session);
+    this.sessionStore = new PostgresStore({
+      pool,
+      tableName: 'sessions',
+      createTableIfMissing: true
+    });
+  }
+  
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+  
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+  
+  // Session methods
+  async createSession(userId: number): Promise<Session> {
+    const sessionToken = randomBytes(32).toString('hex');
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7); // Session expires after 7 days
+    
+    const [session] = await db.insert(sessions).values({
+      userId,
+      sessionToken,
+      expiresAt
+    }).returning();
+    
+    return session;
+  }
+  
+  async getSessionByToken(token: string): Promise<Session | undefined> {
+    const [session] = await db.select()
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.sessionToken, token),
+          sql`${sessions.expiresAt} > NOW()`
+        )
+      );
+    return session;
+  }
+  
+  async removeSession(token: string): Promise<void> {
+    await db.delete(sessions).where(eq(sessions.sessionToken, token));
+  }
+  
+  // Question history methods
+  async createQuestionHistoryEntry(entry: InsertQuestionHistoryEntry): Promise<QuestionHistoryEntry> {
+    const [historyEntry] = await db.insert(questionHistory).values(entry).returning();
+    return historyEntry;
+  }
+  
+  async getQuestionHistoryByUserId(userId: number, limit = 20): Promise<QuestionHistoryEntry[]> {
+    return await db.select()
+      .from(questionHistory)
+      .where(eq(questionHistory.userId, userId))
+      .orderBy(desc(questionHistory.createdAt))
+      .limit(limit);
+  }
+
+  // Question methods
+  async createQuestion(insertQuestion: InsertQuestion): Promise<Question> {
+    const [question] = await db.insert(questions).values(insertQuestion).returning();
+    return question;
+  }
+
+  async getQuestion(id: number): Promise<Question | undefined> {
+    const [question] = await db.select().from(questions).where(eq(questions.id, id));
+    return question;
+  }
+
+  async getQuestionWithDetails(id: number): Promise<{ 
+    question: Question; 
+    answer?: Answer; 
+    hints: Hint[];
+    resources: Resource[];
+  } | undefined> {
+    const question = await this.getQuestion(id);
+    if (!question) return undefined;
+    
+    const answer = await this.getAnswerByQuestionId(id);
+    const hints = await this.getHintsByQuestionId(id);
+    const resources = await this.getResourcesByQuestionId(id);
+    
+    return {
+      question,
+      answer,
+      hints,
+      resources
+    };
+  }
+
+  async listQuestions(limit = 10, offset = 0): Promise<Question[]> {
+    return await db.select()
+      .from(questions)
+      .orderBy(desc(questions.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async listQuestionsByTopic(topic: string, limit = 10, offset = 0): Promise<Question[]> {
+    if (topic === "Any topic") {
+      return this.listQuestions(limit, offset);
+    }
+    
+    return await db.select()
+      .from(questions)
+      .where(eq(questions.topic, topic))
+      .orderBy(desc(questions.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async incrementQuestionViews(id: number): Promise<void> {
+    await db
+      .update(questions)
+      .set({ views: sql`${questions.views} + 1` })
+      .where(eq(questions.id, id));
+  }
+
+  // Answer methods
+  async createAnswer(insertAnswer: InsertAnswer): Promise<Answer> {
+    const [answer] = await db.insert(answers).values(insertAnswer).returning();
+    return answer;
+  }
+
+  async getAnswerByQuestionId(questionId: number): Promise<Answer | undefined> {
+    const [answer] = await db
+      .select()
+      .from(answers)
+      .where(eq(answers.questionId, questionId));
+    return answer;
+  }
+
+  async markAnswerHelpful(id: number, helpful: boolean): Promise<void> {
+    await db
+      .update(answers)
+      .set({ helpful })
+      .where(eq(answers.id, id));
+  }
+
+  // Hint methods
+  async createHint(insertHint: InsertHint): Promise<Hint> {
+    const [hint] = await db.insert(hints).values(insertHint).returning();
+    return hint;
+  }
+
+  async getHintsByQuestionId(questionId: number): Promise<Hint[]> {
+    return await db
+      .select()
+      .from(hints)
+      .where(eq(hints.questionId, questionId));
+  }
+
+  // Resource methods
+  async createResource(insertResource: InsertResource): Promise<Resource> {
+    const [resource] = await db.insert(resources).values(insertResource).returning();
+    return resource;
+  }
+
+  async getResourcesByQuestionId(questionId: number): Promise<Resource[]> {
+    return await db
+      .select()
+      .from(resources)
+      .where(eq(resources.questionId, questionId));
+  }
+
+  // Professor request methods
+  async createProfessorRequest(insertRequest: InsertProfessorRequest): Promise<ProfessorRequest> {
+    const [request] = await db.insert(professorRequests).values({
+      ...insertRequest,
+      resolved: false
+    }).returning();
+    return request;
+  }
+
+  async getProfessorRequestsByQuestionId(questionId: number): Promise<ProfessorRequest[]> {
+    return await db
+      .select()
+      .from(professorRequests)
+      .where(eq(professorRequests.questionId, questionId));
+  }
+
+  async listProfessorRequests(resolved = false): Promise<ProfessorRequest[]> {
+    return await db
+      .select()
+      .from(professorRequests)
+      .where(eq(professorRequests.resolved, resolved))
+      .orderBy(desc(professorRequests.createdAt));
+  }
+
+  async markProfessorRequestResolved(id: number): Promise<void> {
+    await db
+      .update(professorRequests)
+      .set({ resolved: true })
+      .where(eq(professorRequests.id, id));
+  }
+
+  // Analytics methods
+  async getStudentStruggleTopics(): Promise<{ topic: string; count: number }[]> {
+    const result = await db
+      .select({
+        topic: questions.topic,
+        count: sql<number>`COUNT(${professorRequests.id})`,
+      })
+      .from(professorRequests)
+      .innerJoin(questions, eq(professorRequests.questionId, questions.id))
+      .where(sql`${questions.topic} IS NOT NULL`)
+      .groupBy(questions.topic)
+      .orderBy(desc(sql`COUNT(${professorRequests.id})`));
+      
+    return result;
+  }
+
+  async getMostViewedQuestions(limit = 5): Promise<Question[]> {
+    return await db
+      .select()
+      .from(questions)
+      .orderBy(desc(questions.views))
+      .limit(limit);
+  }
+}
+
+// In-memory storage implementation remains for reference
+export class MemStorage implements IStorage {
+  // ... existing MemStorage implementation ...
+  sessionStore: session.Store;
+  
+  constructor() {
+    // Creating in-memory session store
+    const MemoryStore = require('memorystore')(session);
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000 // Prune expired entries every 24h
+    });
+    
+    // Keep existing constructor code
     this.users = new Map();
     this.questions = new Map();
     this.answers = new Map();
@@ -83,6 +343,62 @@ export class MemStorage implements IStorage {
     // Add sample data
     this.initializeSampleData();
   }
+  
+  // Additional methods for new interfaces
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => (user as any).email === email,
+    );
+  }
+  
+  async createSession(userId: number): Promise<Session> {
+    // Implementation not needed for memory storage
+    return {
+      id: 1,
+      userId,
+      sessionToken: "dummy-token",
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      createdAt: new Date()
+    };
+  }
+  
+  async getSessionByToken(token: string): Promise<Session | undefined> {
+    // Implementation not needed for memory storage
+    return undefined;
+  }
+  
+  async removeSession(token: string): Promise<void> {
+    // Implementation not needed for memory storage
+  }
+  
+  async createQuestionHistoryEntry(entry: InsertQuestionHistoryEntry): Promise<QuestionHistoryEntry> {
+    // Implementation not needed for memory storage
+    return {
+      id: 1,
+      ...entry,
+      createdAt: new Date()
+    };
+  }
+  
+  async getQuestionHistoryByUserId(userId: number, limit = 20): Promise<QuestionHistoryEntry[]> {
+    // Implementation not needed for memory storage
+    return [];
+  }
+  
+  // Keep existing MemStorage methods
+  private users: Map<number, User>;
+  private questions: Map<number, Question>;
+  private answers: Map<number, Answer>;
+  private hints: Map<number, Hint>;
+  private resources: Map<number, Resource>;
+  private professorRequests: Map<number, ProfessorRequest>;
+  
+  private currentUserId: number;
+  private currentQuestionId: number;
+  private currentAnswerId: number;
+  private currentHintId: number;
+  private currentResourceId: number;
+  private currentProfessorRequestId: number;
 
   // User methods
   async getUser(id: number): Promise<User | undefined> {
@@ -296,17 +612,19 @@ export class MemStorage implements IStorage {
     const student = {
       username: "student",
       password: "password123",
+      email: "student@example.com",
       isProf: false,
     };
     
     const professor = {
       username: "professor",
       password: "password123",
+      email: "professor@example.com",
       isProf: true,
     };
     
-    this.createUser(student);
-    this.createUser(professor);
+    this.createUser(student as any);
+    this.createUser(professor as any);
 
     // Create sample questions, answers, hints, and resources
     const sampleQuestions = [
@@ -402,4 +720,5 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Change to use the database storage
+export const storage = new DatabaseStorage();

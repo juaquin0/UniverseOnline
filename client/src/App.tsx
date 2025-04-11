@@ -14,6 +14,9 @@ import ChemistryQuizApp from "@/pages/ChemistryQuizApp";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
+import React from "react";
+import Login from "./components/Login";
+
 function Router() {
   // Using the AI-powered question interface as the main component
   return (

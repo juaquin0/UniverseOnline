@@ -1,4 +1,4 @@
-import express, { type Express, Request, Response } from "express";
+import express, { type Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
@@ -6,12 +6,18 @@ import {
   insertQuestionSchema, 
   insertAnswerSchema, 
   insertProfessorRequestSchema, 
+  insertQuestionHistorySchema,
   CHEMISTRY_TOPICS
 } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { generateChemistryHelp, evaluateChemistryAnswer, generateCompleteAnswer } from "./aiHelper";
+import passport from "passport";
+import { setupAuth, isAuthenticated, hashPassword, isProfessor } from "./auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup authentication
+  setupAuth(app);
+  
   const apiRouter = express.Router();
   
   // AI-powered help routes
@@ -90,6 +96,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error in AI answer evaluation:', error);
       res.status(500).json({ message: 'Failed to evaluate answer' });
+    }
+  });
+  
+  // Auth routes
+  // Register route
+  apiRouter.post('/auth/register', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if user exists
+      const existingUsername = await storage.getUserByUsername(userData.username);
+      if (existingUsername) {
+        return res.status(409).json({ message: "Username already exists" });
+      }
+      
+      const existingEmail = await storage.getUserByEmail(userData.email);
+      if (existingEmail) {
+        return res.status(409).json({ message: "Email already exists" });
+      }
+      
+      // Hash password
+      const hashedPassword = await hashPassword(userData.password);
+      
+      // Remove confirmPassword as it's not part of the database schema
+      const { confirmPassword, ...userToSave } = userData;
+      
+      // Create user
+      const user = await storage.createUser({
+        ...userToSave,
+        password: hashedPassword,
+      });
+      
+      // Log user in automatically
+      req.login(user, (err) => {
+        if (err) return next(err);
+        
+        // Return user without password
+        const { password, ...userWithoutPassword } = user;
+        res.status(201).json(userWithoutPassword);
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        const validationError = fromZodError(error);
+        res.status(400).json({ message: validationError.message });
+      } else {
+        res.status(500).json({ message: "Failed to register user" });
+      }
+    }
+  });
+  
+  // Login route
+  apiRouter.post('/auth/login', (req: Request, res: Response, next: NextFunction) => {
+    passport.authenticate('local', (err: Error, user: any, info: any) => {
+      if (err) return next(err);
+      if (!user) return res.status(401).json({ message: info.message || "Invalid credentials" });
+      
+      req.login(user, (err) => {
+        if (err) return next(err);
+        
+        // Return user without password
+        const { password, ...userWithoutPassword } = user;
+        res.json(userWithoutPassword);
+      });
+    })(req, res, next);
+  });
+  
+  // Logout route
+  apiRouter.post('/auth/logout', (req: Request, res: Response, next: NextFunction) => {
+    req.logout((err) => {
+      if (err) return next(err);
+      res.status(200).json({ message: "Logged out successfully" });
+    });
+  });
+  
+  // Get current user
+  apiRouter.get('/auth/user', (req: Request, res: Response) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    // Return user without password
+    const { password, ...userWithoutPassword } = req.user as any;
+    res.json(userWithoutPassword);
+  });
+  
+  // Question history routes
+  apiRouter.post('/question-history', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { question, topic, aiResponse, completeAnswer } = req.body;
+      
+      if (!question || !aiResponse) {
+        return res.status(400).json({ message: "Question and AI response are required" });
+      }
+      
+      const historyEntry = await storage.createQuestionHistoryEntry({
+        userId: (req.user as any).id,
+        question,
+        topic: topic || null,
+        aiResponse,
+        completeAnswer: completeAnswer || null
+      });
+      
+      res.status(201).json(historyEntry);
+    } catch (error) {
+      console.error('Error saving question history:', error);
+      res.status(500).json({ message: "Failed to save question history" });
+    }
+  });
+  
+  apiRouter.get('/question-history', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      const history = await storage.getQuestionHistoryByUserId((req.user as any).id, limit);
+      res.json(history);
+    } catch (error) {
+      console.error('Error fetching question history:', error);
+      res.status(500).json({ message: "Failed to fetch question history" });
     }
   });
   
