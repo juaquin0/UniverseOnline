@@ -79,8 +79,8 @@ export class DatabaseStorage implements IStorage {
     const PostgresStore = connectPg(session);
     this.sessionStore = new PostgresStore({
       pool,
-      tableName: 'sessions',
-      createTableIfMissing: true
+      tableName: 'session', // Changed to match our SQL file
+      schemaName: 'public'  // Explicitly set schema
     });
   }
   
