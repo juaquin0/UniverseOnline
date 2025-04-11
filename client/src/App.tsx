@@ -18,13 +18,15 @@ import { AuthProvider } from "@/hooks/use-auth";
 
 import React from "react";
 
+import { ProtectedRoute } from "@/lib/protected-route";
+
 function Router() {
   // Using the AI-powered question interface as the main component
   return (
     <Switch>
       <Route path="/" component={AskQuestionAI} />
       <Route path="/ai-help" component={AskQuestionAI} />
-      <Route path="/progress" component={MyProgress} />
+      <ProtectedRoute path="/progress" component={MyProgress} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/quiz-app" component={ChemistryQuizApp} />
       <Route path="/original-app" component={OriginalAppLayout} />
