@@ -84,7 +84,9 @@ const Header = () => {
 interface UserMenuProps {
   user: {
     username: string;
-    fullName?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    fullName?: string | null; // Keep for backwards compatibility
     email?: string;
     isProf?: boolean;
   };
@@ -93,8 +95,14 @@ interface UserMenuProps {
 }
 
 function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
-  // Get initials from full name if available, otherwise use username
+  // Get initials from first and last name if available, otherwise use username
   const getInitials = () => {
+    // First priority: Use firstName and lastName
+    if (user.firstName && user.lastName) {
+      return (user.firstName[0] + user.lastName[0]).toUpperCase();
+    }
+    
+    // Second priority: Use fullName (for backward compatibility)
     if (user.fullName) {
       const nameParts = user.fullName.split(' ');
       if (nameParts.length >= 2) {
@@ -102,11 +110,21 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
       }
       return user.fullName.substring(0, 2).toUpperCase();
     }
+    
+    // Fallback to username
     return user.username.substring(0, 2).toUpperCase();
   };
   
+  // Generate display name from first and last name if available, otherwise use fullName or username
+  const getDisplayName = () => {
+    if (user.firstName && user.lastName) {
+      return `${user.firstName} ${user.lastName}`;
+    }
+    return user.fullName || user.username;
+  };
+  
   const initials = getInitials();
-  const displayName = user.fullName || user.username;
+  const displayName = getDisplayName();
   
   return (
     <div className="flex items-center">
