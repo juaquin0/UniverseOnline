@@ -6,7 +6,10 @@ import {
   resources, type Resource, type InsertResource,
   professorRequests, type ProfessorRequest, type InsertProfessorRequest,
   questionHistory, type QuestionHistoryEntry, type InsertQuestionHistoryEntry,
-  sessions, type Session, type InsertSession
+  sessions, type Session, type InsertSession,
+  classes, type Class, type InsertClass,
+  enrollments, type Enrollment, type InsertEnrollment,
+  topicRequests, type TopicRequest, type InsertTopicRequest
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -66,6 +69,20 @@ export interface IStorage {
   // Analytics
   getStudentStruggleTopics(): Promise<{ topic: string; count: number }[]>;
   getMostViewedQuestions(limit?: number): Promise<Question[]>;
+  
+  // Class management
+  createClass(classData: InsertClass): Promise<Class>;
+  getClassesByProfessorId(professorId: number): Promise<Class[]>;
+  getClassByCode(code: string): Promise<Class | undefined>;
+  
+  // Enrollment management
+  createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment>;
+  getEnrollment(studentId: number, classId: number): Promise<Enrollment | undefined>;
+  getEnrollmentsByStudentId(studentId: number): Promise<(Enrollment & { class: Class })[]>;
+  
+  // Topic request management
+  createTopicRequest(request: InsertTopicRequest): Promise<TopicRequest>;
+  getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]>;
   
   // Session store for express-session
   sessionStore: session.Store;
@@ -389,6 +406,93 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(questions.views))
       .limit(limit);
   }
+  
+  // Class management methods
+  async createClass(classData: InsertClass): Promise<Class> {
+    const code = randomBytes(3).toString('hex').toUpperCase();
+    const [newClass] = await db.insert(classes).values({
+      ...classData,
+      code
+    }).returning();
+    return newClass;
+  }
+  
+  async getClassesByProfessorId(professorId: number): Promise<Class[]> {
+    return await db.select()
+      .from(classes)
+      .where(eq(classes.professorId, professorId))
+      .orderBy(desc(classes.createdAt));
+  }
+  
+  async getClassByCode(code: string): Promise<Class | undefined> {
+    const [classObj] = await db.select()
+      .from(classes)
+      .where(eq(classes.code, code));
+    return classObj;
+  }
+  
+  // Enrollment management methods
+  async createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment> {
+    const [newEnrollment] = await db.insert(enrollments).values(enrollment).returning();
+    return newEnrollment;
+  }
+  
+  async getEnrollment(studentId: number, classId: number): Promise<Enrollment | undefined> {
+    const [enrollment] = await db.select()
+      .from(enrollments)
+      .where(
+        and(
+          eq(enrollments.studentId, studentId),
+          eq(enrollments.classId, classId)
+        )
+      );
+    return enrollment;
+  }
+  
+  async getEnrollmentsByStudentId(studentId: number): Promise<(Enrollment & { class: Class })[]> {
+    const result = await db.select({
+      enrollment: enrollments,
+      class: classes
+    })
+      .from(enrollments)
+      .innerJoin(classes, eq(enrollments.classId, classes.id))
+      .where(eq(enrollments.studentId, studentId));
+    
+    return result.map(item => ({
+      ...item.enrollment,
+      class: item.class
+    }));
+  }
+  
+  // Topic request methods
+  async createTopicRequest(request: InsertTopicRequest): Promise<TopicRequest> {
+    const [topicRequest] = await db.insert(topicRequests).values({
+      ...request,
+      resolved: false
+    }).returning();
+    return topicRequest;
+  }
+  
+  async getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]> {
+    // For professors, show all topic requests from students in their classes
+    const studentIds = await db.select({
+      studentId: enrollments.studentId
+    })
+      .from(enrollments)
+      .innerJoin(classes, eq(enrollments.classId, classes.id))
+      .where(eq(classes.professorId, professorId));
+    
+    if (studentIds.length === 0) {
+      return [];
+    }
+    
+    const studentIdArray = studentIds.map(item => item.studentId);
+    
+    return await db.select()
+      .from(topicRequests)
+      .where(sql`${topicRequests.studentId} IN (${studentIdArray.join(',')})`)
+      .orderBy(desc(topicRequests.createdAt));
+  }
 }
 
 // In-memory storage implementation remains for reference
@@ -410,6 +514,9 @@ export class MemStorage implements IStorage {
     this.hints = new Map();
     this.resources = new Map();
     this.professorRequests = new Map();
+    this.classes = new Map();
+    this.enrollments = new Map();
+    this.topicRequests = new Map();
     
     this.currentUserId = 1;
     this.currentQuestionId = 1;
@@ -417,6 +524,9 @@ export class MemStorage implements IStorage {
     this.currentHintId = 1;
     this.currentResourceId = 1;
     this.currentProfessorRequestId = 1;
+    this.currentClassId = 1;
+    this.currentEnrollmentId = 1;
+    this.currentTopicRequestId = 1;
     
     // Add sample data
     this.initializeSampleData();
@@ -470,6 +580,9 @@ export class MemStorage implements IStorage {
   private hints: Map<number, Hint>;
   private resources: Map<number, Resource>;
   private professorRequests: Map<number, ProfessorRequest>;
+  private classes: Map<number, Class>;
+  private enrollments: Map<number, Enrollment>;
+  private topicRequests: Map<number, TopicRequest>;
   
   private currentUserId: number;
   private currentQuestionId: number;
@@ -477,6 +590,9 @@ export class MemStorage implements IStorage {
   private currentHintId: number;
   private currentResourceId: number;
   private currentProfessorRequestId: number;
+  private currentClassId: number;
+  private currentEnrollmentId: number;
+  private currentTopicRequestId: number;
 
   // User methods
   async getUser(id: number): Promise<User | undefined> {

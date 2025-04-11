@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -138,6 +138,64 @@ export const professorRequestsRelations = relations(professorRequests, ({ one })
   }),
 }));
 
+// Classes table for professor-created classes
+export const classes = pgTable("classes", {
+  id: serial("id").primaryKey(),
+  professorId: integer("professor_id").references(() => users.id).notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  code: text("code").notNull().unique(), // Unique class code for enrollment
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const classesRelations = relations(classes, ({ one, many }) => ({
+  professor: one(users, {
+    fields: [classes.professorId],
+    references: [users.id],
+  }),
+  enrollments: many(enrollments),
+}));
+
+// Enrollments table for student enrollment in classes
+export const enrollments = pgTable("enrollments", {
+  id: serial("id").primaryKey(),
+  studentId: integer("student_id").references(() => users.id).notNull(),
+  classId: integer("class_id").references(() => classes.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => {
+  return {
+    studentClassUnique: uniqueIndex("student_class_unique").on(table.studentId, table.classId),
+  };
+});
+
+export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
+  student: one(users, {
+    fields: [enrollments.studentId],
+    references: [users.id],
+  }),
+  class: one(classes, {
+    fields: [enrollments.classId],
+    references: [classes.id],
+  }),
+}));
+
+// Topic requests from students to professors
+export const topicRequests = pgTable("topic_requests", {
+  id: serial("id").primaryKey(),
+  studentId: integer("student_id").references(() => users.id).notNull(),
+  topic: text("topic").notNull(),
+  description: text("description").notNull(),
+  resolved: boolean("resolved").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const topicRequestsRelations = relations(topicRequests, ({ one }) => ({
+  student: one(users, {
+    fields: [topicRequests.studentId],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users)
   .omit({ id: true, createdAt: true });
@@ -163,6 +221,9 @@ export const insertAnswerSchema = createInsertSchema(answers).omit({ id: true, c
 export const insertHintSchema = createInsertSchema(hints).omit({ id: true, createdAt: true });
 export const insertResourceSchema = createInsertSchema(resources).omit({ id: true, createdAt: true });
 export const insertProfessorRequestSchema = createInsertSchema(professorRequests).omit({ id: true, createdAt: true, resolved: true });
+export const insertClassSchema = createInsertSchema(classes).omit({ id: true, createdAt: true, code: true });
+export const insertEnrollmentSchema = createInsertSchema(enrollments).omit({ id: true, createdAt: true });
+export const insertTopicRequestSchema = createInsertSchema(topicRequests).omit({ id: true, createdAt: true, resolved: true });
 
 // Types
 export type User = typeof users.$inferSelect;
@@ -189,6 +250,15 @@ export type InsertResource = z.infer<typeof insertResourceSchema>;
 
 export type ProfessorRequest = typeof professorRequests.$inferSelect;
 export type InsertProfessorRequest = z.infer<typeof insertProfessorRequestSchema>;
+
+export type Class = typeof classes.$inferSelect;
+export type InsertClass = z.infer<typeof insertClassSchema>;
+
+export type Enrollment = typeof enrollments.$inferSelect;
+export type InsertEnrollment = z.infer<typeof insertEnrollmentSchema>;
+
+export type TopicRequest = typeof topicRequests.$inferSelect;
+export type InsertTopicRequest = z.infer<typeof insertTopicRequestSchema>;
 
 // Chemistry topics
 export const CHEMISTRY_TOPICS = [
