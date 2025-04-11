@@ -474,23 +474,10 @@ export class DatabaseStorage implements IStorage {
   }
   
   async getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]> {
-    // For professors, show all topic requests from students in their classes
-    const studentIds = await db.select({
-      studentId: enrollments.studentId
-    })
-      .from(enrollments)
-      .innerJoin(classes, eq(enrollments.classId, classes.id))
-      .where(eq(classes.professorId, professorId));
-    
-    if (studentIds.length === 0) {
-      return [];
-    }
-    
-    const studentIdArray = studentIds.map(item => item.studentId);
-    
+    // Now we can directly query by professorId since we added that field
     return await db.select()
       .from(topicRequests)
-      .where(sql`${topicRequests.studentId} IN (${studentIdArray.join(',')})`)
+      .where(eq(topicRequests.professorId, professorId))
       .orderBy(desc(topicRequests.createdAt));
   }
 }
