@@ -193,10 +193,23 @@ export default function ClassEnrollment() {
   }
 
   return (
-    <div className="container max-w-4xl py-10">
+    <div className="container max-w-4xl mx-auto py-10 px-4 sm:px-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Class Management</h1>
-        <p className="text-muted-foreground mt-2">Manage your chemistry classes and learning experience</p>
+        <div className="flex items-center mb-4">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="mr-2" 
+            onClick={() => window.history.back()}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back
+          </Button>
+        </div>
+        <div className="text-center md:text-left">
+          <h1 className="text-3xl font-bold">Class Management</h1>
+          <p className="text-muted-foreground mt-2">Manage your chemistry classes and learning experience</p>
+        </div>
       </div>
 
       {user.isProf ? (
