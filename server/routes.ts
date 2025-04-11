@@ -539,6 +539,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Topic request endpoints for students
   apiRouter.post('/topic-requests', isAuthenticated, async (req: Request, res: Response) => {
     try {
+      if (!req.body.professorId) {
+        return res.status(400).json({ message: 'Professor ID is required' });
+      }
+      
       const topicRequest = {
         ...req.body,
         studentId: (req.user as any).id
