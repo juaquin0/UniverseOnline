@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import NavigationTab from "@/components/NavigationTab";
 import AIQuestionForm from "@/components/AIQuestionForm";
 import AIAnswerSection from "@/components/AIAnswerSection";
 import CompleteAnswerModal from "@/components/CompleteAnswerModal";
@@ -71,8 +70,6 @@ const AskQuestionAI = () => {
       <Header />
 
       <div className="pt-2"></div>
-
-      <NavigationTab activeTab="Ask a Question" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <AIQuestionForm onQuestionSubmitted={handleQuestionSubmitted} />

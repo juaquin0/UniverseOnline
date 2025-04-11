@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import NavigationTab from "@/components/NavigationTab";
 import { useQuestionHistory, QuestionHistoryItem } from "@/hooks/use-question-history";
 import QuestionResponseModal from "@/components/QuestionResponseModal";
 import { 
@@ -116,8 +115,6 @@ const MyProgress = () => {
           </div>
         </div>
       </div>
-
-      <NavigationTab activeTab="My Progress" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="mb-6">

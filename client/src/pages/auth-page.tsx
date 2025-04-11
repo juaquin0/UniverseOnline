@@ -45,37 +45,52 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="container flex min-h-[calc(100vh-12rem)] items-center justify-center py-8">
-      <div className="grid w-full gap-8 md:grid-cols-2">
-        <div className="flex flex-col justify-center">
-          <div className="mx-auto w-full max-w-md">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login">Log In</TabsTrigger>
-                <TabsTrigger value="register">Register</TabsTrigger>
-              </TabsList>
-              <TabsContent value="login">
-                <LoginForm isLoading={loginMutation.isPending} onSubmit={data => loginMutation.mutate(data)} />
-              </TabsContent>
-              <TabsContent value="register">
-                <RegisterForm isLoading={registerMutation.isPending} onSubmit={data => registerMutation.mutate(data)} />
-              </TabsContent>
-            </Tabs>
+    <div className="container flex flex-col min-h-[calc(100vh-12rem)] py-8">
+      <div className="mb-4">
+        <Button 
+          variant="ghost" 
+          className="flex items-center gap-2" 
+          onClick={() => window.history.back()}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M19 12H5"/>
+          </svg>
+          Back to Home
+        </Button>
+      </div>
+      <div className="flex-1 flex items-center justify-center">
+        <div className="grid w-full gap-8 md:grid-cols-2">
+          <div className="flex flex-col justify-center">
+            <div className="mx-auto w-full max-w-md">
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="login">Log In</TabsTrigger>
+                  <TabsTrigger value="register">Register</TabsTrigger>
+                </TabsList>
+                <TabsContent value="login">
+                  <LoginForm isLoading={loginMutation.isPending} onSubmit={data => loginMutation.mutate(data)} />
+                </TabsContent>
+                <TabsContent value="register">
+                  <RegisterForm isLoading={registerMutation.isPending} onSubmit={data => registerMutation.mutate(data)} />
+                </TabsContent>
+              </Tabs>
+            </div>
           </div>
-        </div>
 
-        <div className="hidden items-center justify-center rounded-lg bg-primary/5 p-8 md:flex">
-          <div className="space-y-4 text-center">
-            <h2 className="text-3xl font-bold tracking-tight">Welcome to UniVerse Online!</h2>
-            <p className="text-lg text-muted-foreground">
-              We are an online learning module that helps students with chemistry questions. Create an account to keep track of your learning journey.
-            </p>
-            <div className="flex justify-center">
-              <img
-                src="/attached_assets/UniVerseAIOnlinev2.png"
-                alt="UniVerse AI Online Logo"
-                className="w-64 object-contain"
-              />
+          <div className="hidden items-center justify-center rounded-lg bg-primary/5 p-8 md:flex">
+            <div className="space-y-4 text-center">
+              <h2 className="text-3xl font-bold tracking-tight">Welcome to UniVerse Online!</h2>
+              <p className="text-lg text-muted-foreground">
+                We are an online learning module that helps students with chemistry questions. Create an account to keep track of your learning journey.
+              </p>
+              <div className="flex justify-center">
+                <img
+                  src="/attached_assets/UniVerseAIOnlinev2.png"
+                  alt="UniVerse AI Online Logo"
+                  className="w-64 object-contain"
+                />
+              </div>
             </div>
           </div>
         </div>
