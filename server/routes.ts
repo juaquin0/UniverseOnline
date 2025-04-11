@@ -458,6 +458,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Helper function to generate random class codes
+  function generateClassCode(): string {
+    const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Removed similar looking characters
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return code;
+  }
+  
+  // Class management routes
+  apiRouter.post('/classes', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const classData = { 
+        ...req.body, 
+        professorId: (req.user as any).id,
+        code: generateClassCode()
+      };
+      const newClass = await storage.createClass(classData);
+      res.status(201).json(newClass);
+    } catch (error) {
+      console.error('Error creating class:', error);
+      res.status(500).json({ message: 'Error creating class' });
+    }
+  });
+
+  apiRouter.get('/classes', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      if ((req.user as any).isProf) {
+        // If professor, return classes they created
+        const classes = await storage.getClassesByProfessorId((req.user as any).id);
+        res.json(classes);
+      } else {
+        // If student, return classes they're enrolled in
+        const enrollments = await storage.getEnrollmentsByStudentId((req.user as any).id);
+        res.json(enrollments);
+      }
+    } catch (error) {
+      console.error('Error fetching classes:', error);
+      res.status(500).json({ message: 'Error fetching classes' });
+    }
+  });
+
+  apiRouter.post('/enroll', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { classCode } = req.body;
+      if (!classCode) {
+        return res.status(400).json({ message: 'Class code is required' });
+      }
+
+      // Find class by code
+      const classObj = await storage.getClassByCode(classCode);
+      if (!classObj) {
+        return res.status(404).json({ message: 'Invalid class code' });
+      }
+
+      // Check if already enrolled
+      const existingEnrollment = await storage.getEnrollment((req.user as any).id, classObj.id);
+      if (existingEnrollment) {
+        return res.status(400).json({ message: 'Already enrolled in this class' });
+      }
+
+      // Create enrollment
+      const enrollment = await storage.createEnrollment({
+        studentId: (req.user as any).id,
+        classId: classObj.id
+      });
+
+      res.status(201).json(enrollment);
+    } catch (error) {
+      console.error('Error enrolling in class:', error);
+      res.status(500).json({ message: 'Error enrolling in class' });
+    }
+  });
+
+  // Topic request endpoints for students
+  apiRouter.post('/topic-requests', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const topicRequest = {
+        ...req.body,
+        studentId: (req.user as any).id
+      };
+      
+      const newRequest = await storage.createTopicRequest(topicRequest);
+      res.status(201).json(newRequest);
+    } catch (error) {
+      console.error('Error creating topic request:', error);
+      res.status(500).json({ message: 'Error creating topic request' });
+    }
+  });
+
+  apiRouter.get('/topic-requests', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const requests = await storage.getTopicRequestsByProfessorId((req.user as any).id);
+      res.json(requests);
+    } catch (error) {
+      console.error('Error fetching topic requests:', error);
+      res.status(500).json({ message: 'Error fetching topic requests' });
+    }
+  });
+  
   app.use('/api', apiRouter);
   
   const httpServer = createServer(app);
