@@ -310,6 +310,32 @@ export default function ClassEnrollment() {
                           <p className="line-clamp-2">{cls.description || "No description provided."}</p>
                         </div>
                       </CardContent>
+                      <CardFooter className="flex justify-end space-x-2 pt-0">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            navigator.clipboard.writeText(cls.code);
+                            toast({
+                              title: "Code copied!",
+                              description: "Class code copied to clipboard",
+                            });
+                          }}
+                        >
+                          Copy Code
+                        </Button>
+                        <Button
+                          variant="default"
+                          size="sm"
+                          className="bg-primary text-white"
+                          onClick={() => {
+                            window.location.href = `/class/${cls.id}`;
+                          }}
+                        >
+                          <Users className="mr-2 h-4 w-4" />
+                          View Students
+                        </Button>
+                      </CardFooter>
                     </Card>
                   ))}
                 </div>
