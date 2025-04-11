@@ -10,12 +10,13 @@ import { apiRequest } from "@/lib/queryClient";
 
 const AskQuestionAI = () => {
   const [location, setLocation] = useLocation();
+  // Important: Move the useQuestionHistory hook to the top, before the useState hooks
+  const { addQuestion } = useQuestionHistory();
   const [currentQuestion, setCurrentQuestion] = useState<string | null>(null);
   const [aiResponse, setAiResponse] = useState<any | null>(null);
   const [showCompleteAnswer, setShowCompleteAnswer] = useState(false);
   const [completeAnswer, setCompleteAnswer] = useState<any | null>(null);
   const [isLoadingAnswer, setIsLoadingAnswer] = useState(false);
-  const { addQuestion } = useQuestionHistory();
   
   const handleQuestionSubmitted = (question: string, response: any) => {
     setCurrentQuestion(question);
