@@ -27,6 +27,11 @@ function Router() {
       <Route path="/" component={AskQuestionAI} />
       <Route path="/ai-help" component={AskQuestionAI} />
       <ProtectedRoute path="/progress" component={MyProgress} />
+      <ProtectedRoute 
+        path="/professor-dashboard" 
+        component={ProfessorDashboard} 
+        professorRequired={true}
+      />
       <Route path="/auth" component={AuthPage} />
       <Route path="/quiz-app" component={ChemistryQuizApp} />
       <Route path="/original-app" component={OriginalAppLayout} />
