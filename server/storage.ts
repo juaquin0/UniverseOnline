@@ -494,10 +494,19 @@ export class DatabaseStorage implements IStorage {
     completedWithHelp: number;
     severityLevel: 'low' | 'medium' | 'high';
   }[]> {
+    // First, check if this student has any question history
+    const studentQuestions = await db.select()
+      .from(questionHistory)
+      .where(eq(questionHistory.userId, studentId));
+    
+    if (studentQuestions.length === 0) {
+      return [];
+    }
+    
     // Collect data from question history to analyze struggles
     const history = await db.execute(
       `SELECT 
-        qh.topic, 
+        qh.topic as topic, 
         COUNT(*) as question_count,
         COUNT(CASE WHEN qh.complete_answer IS NOT NULL THEN 1 END) as completed_with_help,
         0 as request_count
