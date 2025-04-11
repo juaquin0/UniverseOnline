@@ -500,13 +500,11 @@ export class DatabaseStorage implements IStorage {
         qh.topic, 
         COUNT(*) as question_count,
         COUNT(CASE WHEN qh.complete_answer IS NOT NULL THEN 1 END) as completed_with_help,
-        COUNT(pr.id) as request_count
+        0 as request_count
       FROM question_history qh
-      LEFT JOIN professor_requests pr ON qh.id = pr.question_id
-      WHERE qh.user_id = $1 AND qh.topic IS NOT NULL
+      WHERE qh.user_id = ${studentId} AND qh.topic IS NOT NULL
       GROUP BY qh.topic
-      ORDER BY request_count DESC, question_count DESC`,
-      [studentId]
+      ORDER BY question_count DESC`
     );
     
     // Map the raw results to the expected format with severity level calculation
@@ -567,7 +565,7 @@ export class DatabaseStorage implements IStorage {
       `WITH class_students AS (
         SELECT student_id 
         FROM enrollments 
-        WHERE class_id = $1
+        WHERE class_id = ${classId}
       ),
       struggle_data AS (
         SELECT 
@@ -575,9 +573,8 @@ export class DatabaseStorage implements IStorage {
           qh.user_id,
           COUNT(*) as question_count,
           COUNT(CASE WHEN qh.complete_answer IS NOT NULL THEN 1 END) as completed_with_help,
-          COUNT(pr.id) as request_count
+          0 as request_count
         FROM question_history qh
-        LEFT JOIN professor_requests pr ON qh.id = pr.question_id
         WHERE qh.user_id IN (SELECT student_id FROM class_students)
           AND qh.topic IS NOT NULL
         GROUP BY qh.topic, qh.user_id
@@ -598,12 +595,10 @@ export class DatabaseStorage implements IStorage {
         total_questions,
         total_completed_with_help,
         total_requests,
-        (student_count::float / $2) * 100 as percent_of_students,
-        (total_requests::float / NULLIF(total_questions, 0)) * 3 + 
+        (student_count::float / ${totalStudents}) * 100 as percent_of_students,
         (total_completed_with_help::float / NULLIF(total_questions, 0)) * 5 as severity_score
       FROM student_counts
-      ORDER BY severity_score DESC, student_count DESC`,
-      [classId, totalStudents]
+      ORDER BY severity_score DESC, student_count DESC`
     );
     
     // Map the raw results to the expected format
