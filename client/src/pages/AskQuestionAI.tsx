@@ -5,7 +5,7 @@ import AIQuestionForm from "@/components/AIQuestionForm";
 import AIAnswerSection from "@/components/AIAnswerSection";
 import CompleteAnswerModal from "@/components/CompleteAnswerModal";
 import RelatedQuestions from "@/components/RelatedQuestions";
-import UniVerseLogo from "@/assets/UniVerseAIOnlinev2.png";
+import Header from "@/components/Header";
 import { useQuestionHistory } from "@/hooks/use-question-history";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -68,27 +68,9 @@ const AskQuestionAI = () => {
 
   return (
     <main className="flex-grow flex flex-col">
-      <div className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <div className="flex items-center">
-              <img 
-                src={UniVerseLogo} 
-                alt="UniVerseAI Online Logo" 
-                className="h-10" 
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <Header />
 
-      <div className="bg-gradient-to-r from-primary/10 to-primary/20 py-5 border-y border-primary/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-lg font-medium text-neutral-800">
-            Welcome to UniVerse Online! We are an online learning module that helps students with any chemistry-related question!
-          </p>
-        </div>
-      </div>
+      <div className="pt-2"></div>
 
       <NavigationTab activeTab="Ask a Question" />
 
