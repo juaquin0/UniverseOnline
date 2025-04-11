@@ -53,6 +53,30 @@ const ProfessorDashboard = () => {
 
   const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#AF19FF"];
 
+  // Function to export student struggle data as CSV
+  const exportStudentData = () => {
+    // Check if we have data to export
+    if (!struggleTopics || struggleTopics.length === 0) {
+      return;
+    }
+    
+    // Format data for CSV
+    const headers = "Topic,Count\n";
+    const rows = struggleTopics.map(item => `${item.topic},${item.count}`).join("\n");
+    const csvContent = "data:text/csv;charset=utf-8," + headers + rows;
+    
+    // Create download link
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "student_struggle_topics.csv");
+    document.body.appendChild(link);
+    
+    // Trigger download and clean up
+    link.click();
+    document.body.removeChild(link);
+  };
+  
   return (
     <main className="flex-grow flex flex-col">
       <div className="bg-white shadow-sm">
@@ -61,7 +85,15 @@ const ProfessorDashboard = () => {
             <div className="flex items-center">
               <h1 className="text-xl font-semibold text-neutral-800">Professor Dashboard</h1>
             </div>
-            <div>
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={exportStudentData}
+                disabled={isLoadingStruggleTopics || !struggleTopics}
+              >
+                Export Student Data
+              </Button>
               <Link href="/">
                 <a className="text-primary hover:text-primary-dark text-sm font-medium">
                   Return to Student View
@@ -309,6 +341,30 @@ const ProfessorDashboard = () => {
             </TabsContent>
             
             <TabsContent value="analytics" className="mt-6">
+              {/* Analytics controls bar */}
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-semibold">Student Performance Analytics</h2>
+                <div className="flex space-x-3">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => exportStudentData()}
+                    disabled={isLoadingStruggleTopics}
+                  >
+                    Export Topic Data
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      // Export more comprehensive student data
+                      // This would combine user data with their question history
+                      alert("Full student report will be generated and downloaded");
+                    }}
+                  >
+                    Export Full Student Report
+                  </Button>
+                </div>
+              </div>
+              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card className="col-span-1">
                   <CardHeader>

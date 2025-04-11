@@ -22,9 +22,9 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 // Registration form schema
 const registerSchema = z.object({
-  username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Please enter a valid email address"),
-  fullName: z.string().optional(),
+  fullName: z.string().min(2, "Full name is required").max(100, "Name is too long"),
+  username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(6, "Confirm password must be at least 6 characters"),
   isProf: z.boolean().default(false),
@@ -171,12 +171,12 @@ function RegisterForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (
           <CardContent className="space-y-4">
             <FormField
               control={form.control}
-              name="username"
+              name="fullName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Username</FormLabel>
+                  <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Choose a username" {...field} />
+                    <Input placeholder="Enter your full name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,12 +197,12 @@ function RegisterForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (
             />
             <FormField
               control={form.control}
-              name="fullName"
+              name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name (Optional)</FormLabel>
+                  <FormLabel>Username</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your full name" {...field} />
+                    <Input placeholder="Choose a username" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
