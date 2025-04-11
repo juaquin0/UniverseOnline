@@ -229,7 +229,7 @@ export default function ClassDetails() {
               <CardHeader>
                 <CardTitle>Common Struggle Topics</CardTitle>
                 <CardDescription>
-                  Topics that many students in this class are having difficulty with
+                  Topics that students in this class are asking questions about
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -241,11 +241,12 @@ export default function ClassDetails() {
                   <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
                     {classStruggles
                       .filter(topic => topic.percentOfStudents > 0)
+                      .sort((a, b) => b.percentOfStudents - a.percentOfStudents)
                       .map((topic) => (
                         <div 
                           key={topic.topic} 
                           className={`border p-4 rounded-lg ${
-                            topic.percentOfStudents > 50 ? 'border-orange-300 bg-orange-50' : 'border-muted'
+                            topic.percentOfStudents >= 50 ? 'border-orange-300 bg-orange-50' : 'border-muted'
                           }`}
                         >
                           <h3 className="font-semibold text-lg">{topic.topic}</h3>
@@ -253,7 +254,7 @@ export default function ClassDetails() {
                             <p className="text-sm text-muted-foreground">
                               {topic.count} questions asked
                             </p>
-                            <Badge variant={topic.percentOfStudents > 50 ? "default" : "outline"}>
+                            <Badge variant={topic.percentOfStudents >= 50 ? "default" : "outline"}>
                               {topic.percentOfStudents.toFixed(0)}% of students
                             </Badge>
                           </div>
@@ -350,22 +351,30 @@ export default function ClassDetails() {
                     <div className="space-y-4">
                       <h3 className="font-semibold">Topic Performance</h3>
                       
-                      {studentStruggles.map((struggle) => {
-                        return (
-                          <div key={struggle.topic} className="border rounded-lg p-4">
-                            <div className="flex justify-between items-start mb-2">
-                              <h4 className="font-medium">{struggle.topic}</h4>
-                              <Badge>{struggle.questionCount} questions</Badge>
-                            </div>
-                            
-                            <div className="mt-2">
-                              <p className="text-sm text-muted-foreground">
-                                This student has asked {struggle.questionCount} questions on this topic.
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
+                      <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+                        {studentStruggles
+                          .sort((a, b) => b.questionCount - a.questionCount)
+                          .map((struggle) => {
+                            return (
+                              <div 
+                                key={struggle.topic} 
+                                className={`border rounded-lg p-4 ${
+                                  struggle.questionCount >= 5 ? 'border-orange-300 bg-orange-50' : 'border-muted'
+                                }`}
+                              >
+                                <h4 className="font-medium text-lg">{struggle.topic}</h4>
+                                <div className="mt-3 flex justify-between items-center">
+                                  <p className="text-sm text-muted-foreground">
+                                    Questions asked
+                                  </p>
+                                  <Badge variant={struggle.questionCount >= 5 ? "default" : "outline"} className="text-base px-3 py-1">
+                                    {struggle.questionCount}
+                                  </Badge>
+                                </div>
+                              </div>
+                            );
+                        })}
+                      </div>
                     </div>
                   </div>
                 ) : (
