@@ -8,7 +8,9 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   email: text("email").notNull().unique(),
-  fullName: text("full_name"),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  fullName: text("full_name"), // Keep for backward compatibility
   isProf: boolean("is_prof").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

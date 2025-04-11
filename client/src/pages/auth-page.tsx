@@ -23,7 +23,8 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 // Registration form schema
 const registerSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
-  fullName: z.string().min(2, "Full name is required").max(100, "Name is too long"),
+  firstName: z.string().min(2, "First name is required").max(50, "First name is too long"),
+  lastName: z.string().min(2, "Last name is required").max(50, "Last name is too long"),
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(6, "Confirm password must be at least 6 characters"),
@@ -164,7 +165,8 @@ function RegisterForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (
     defaultValues: {
       username: "",
       email: "",
-      fullName: "",
+      firstName: "",
+      lastName: "",
       password: "",
       confirmPassword: "",
       isProf: false,
@@ -180,19 +182,34 @@ function RegisterForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <CardContent className="space-y-4">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter your full name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>First Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your first name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Last Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your last name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
               name="email"
