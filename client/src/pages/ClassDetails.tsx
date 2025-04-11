@@ -25,11 +25,7 @@ type Student = {
 
 type StudentStruggle = {
   topic: string;
-  requestCount: number;
   questionCount: number;
-  averageCompletionTime: number;
-  completedWithHelp: number;
-  severityLevel: 'low' | 'medium' | 'high';
 };
 
 type ClassStruggleTopic = {
@@ -107,7 +103,7 @@ export default function ClassDetails() {
   const exportClassDataToCsv = () => {
     if (!students || !classStruggles) return;
     
-    const headers = ['Student ID', 'Name', 'Email', 'Struggle Topic', 'Severity Level', 'Question Count', 'Help Requests', 'Average Time (min)'];
+    const headers = ['Student ID', 'Name', 'Email', 'Struggle Topic', 'Question Count'];
     const rows: string[][] = [];
     
     // Add data for each student and their struggles
@@ -124,10 +120,7 @@ export default function ClassDetails() {
             studentName,
             student.email,
             struggle.topic,
-            struggle.severityLevel,
-            struggle.questionCount.toString(),
-            struggle.requestCount.toString(),
-            (struggle.averageCompletionTime / 60).toFixed(1)
+            struggle.questionCount.toString()
           ]);
         });
       } else {
@@ -137,9 +130,6 @@ export default function ClassDetails() {
           studentName,
           student.email,
           'No data',
-          'N/A',
-          '0',
-          '0',
           '0'
         ]);
       }
@@ -168,8 +158,8 @@ export default function ClassDetails() {
     });
   };
 
-  // Determine if we show critical alerts for any students
-  const hasCriticalAlerts = studentStruggles?.some(s => s.severityLevel === 'high') || false;
+  // We don't need to show critical alerts anymore as we're just tracking question counts
+  const hasCriticalAlerts = false;
 
   if (classLoading || studentsLoading) {
     return (
@@ -248,23 +238,26 @@ export default function ClassDetails() {
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
                 ) : classStruggles && classStruggles.length > 0 ? (
-                  <div className="space-y-4">
-                    {classStruggles.map((topic) => (
-                      <div key={topic.topic} className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium">{topic.topic}</span>
-                          <Badge variant={topic.averageSeverity > 4 ? "destructive" : topic.averageSeverity > 2 ? "default" : "outline"}>
-                            {topic.percentOfStudents.toFixed(0)}% of students
-                          </Badge>
+                  <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+                    {classStruggles
+                      .filter(topic => topic.percentOfStudents > 0)
+                      .map((topic) => (
+                        <div 
+                          key={topic.topic} 
+                          className={`border p-4 rounded-lg ${
+                            topic.percentOfStudents > 50 ? 'border-orange-300 bg-orange-50' : 'border-muted'
+                          }`}
+                        >
+                          <h3 className="font-semibold text-lg">{topic.topic}</h3>
+                          <div className="flex justify-between mt-2 items-center">
+                            <p className="text-sm text-muted-foreground">
+                              {topic.count} questions asked
+                            </p>
+                            <Badge variant={topic.percentOfStudents > 50 ? "default" : "outline"}>
+                              {topic.percentOfStudents.toFixed(0)}% of students
+                            </Badge>
+                          </div>
                         </div>
-                        <Progress 
-                          value={topic.averageSeverity * 10} 
-                          className={topic.averageSeverity > 4 ? "bg-red-100" : "bg-slate-100"} 
-                        />
-                        <p className="text-sm text-muted-foreground">
-                          {topic.count} questions | Severity: {topic.averageSeverity.toFixed(1)}/10
-                        </p>
-                      </div>
                     ))}
                   </div>
                 ) : (
@@ -276,38 +269,7 @@ export default function ClassDetails() {
               </CardContent>
             </Card>
 
-            {/* Critical Alerts Section */}
-            {hasCriticalAlerts && (
-              <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Students Needing Attention</AlertTitle>
-                <AlertDescription>
-                  Some students are seriously struggling with specific topics and may need additional help.
-                </AlertDescription>
-                <div className="mt-4 grid gap-2">
-                  {studentStruggles
-                    ?.filter(s => s.severityLevel === 'high')
-                    .map((struggle, index) => {
-                      const student = students.find(s => s.id === selectedStudentId);
-                      const studentName = student?.fullName || 
-                        `${student?.firstName || ''} ${student?.lastName || ''}` || 
-                        student?.username || 'Unknown Student';
-                      
-                      return (
-                        <div key={index} className="bg-destructive/10 p-3 rounded-md">
-                          <div className="flex justify-between items-center">
-                            <span className="font-medium">{studentName}</span>
-                            <Badge variant="destructive">{struggle.topic}</Badge>
-                          </div>
-                          <p className="text-sm mt-1">
-                            Completed {struggle.questionCount} questions, requested help {struggle.requestCount} times
-                          </p>
-                        </div>
-                      );
-                    })}
-                </div>
-              </Alert>
-            )}
+            {/* Critical Alerts Section removed as we only track question counts now */}
           </div>
         </TabsContent>
         
@@ -389,43 +351,17 @@ export default function ClassDetails() {
                       <h3 className="font-semibold">Topic Performance</h3>
                       
                       {studentStruggles.map((struggle) => {
-                        // Determine severity color
-                        let severityColor = "bg-green-500";
-                        let severityText = "Low";
-                        if (struggle.severityLevel === 'medium') {
-                          severityColor = "bg-yellow-500";
-                          severityText = "Medium";
-                        } else if (struggle.severityLevel === 'high') {
-                          severityColor = "bg-red-500";
-                          severityText = "High";
-                        }
-                        
                         return (
                           <div key={struggle.topic} className="border rounded-lg p-4">
                             <div className="flex justify-between items-start mb-2">
                               <h4 className="font-medium">{struggle.topic}</h4>
-                              <Badge className={severityColor === "bg-red-500" ? "bg-red-500 hover:bg-red-600" : ""}>
-                                {severityText} Difficulty
-                              </Badge>
+                              <Badge>{struggle.questionCount} questions</Badge>
                             </div>
                             
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                              <div>
-                                <p className="text-sm text-muted-foreground">Questions</p>
-                                <p className="font-semibold">{struggle.questionCount}</p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-muted-foreground">Help Requests</p>
-                                <p className="font-semibold">{struggle.requestCount}</p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-muted-foreground">Avg. Time</p>
-                                <p className="font-semibold">{(struggle.averageCompletionTime / 60).toFixed(1)} min</p>
-                              </div>
-                              <div>
-                                <p className="text-sm text-muted-foreground">Complete Answers</p>
-                                <p className="font-semibold">{struggle.completedWithHelp} / {struggle.questionCount}</p>
-                              </div>
+                            <div className="mt-2">
+                              <p className="text-sm text-muted-foreground">
+                                This student has asked {struggle.questionCount} questions on this topic.
+                              </p>
                             </div>
                           </div>
                         );

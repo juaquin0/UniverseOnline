@@ -88,11 +88,7 @@ export interface IStorage {
   // Student performance analytics
   getStudentStruggles(studentId: number): Promise<{ 
     topic: string; 
-    requestCount: number; 
     questionCount: number;
-    averageCompletionTime: number;
-    completedWithHelp: number;
-    severityLevel: 'low' | 'medium' | 'high';
   }[]>;
   getClassStruggleTopics(classId: number): Promise<{ 
     topic: string; 
@@ -488,11 +484,7 @@ export class DatabaseStorage implements IStorage {
   // Student analytics methods
   async getStudentStruggles(studentId: number): Promise<{ 
     topic: string; 
-    requestCount: number; 
     questionCount: number;
-    averageCompletionTime: number;
-    completedWithHelp: number;
-    severityLevel: 'low' | 'medium' | 'high';
   }[]> {
     // First, check if this student has any question history
     const studentQuestions = await db.select()
@@ -503,51 +495,22 @@ export class DatabaseStorage implements IStorage {
       return [];
     }
     
-    // Collect data from question history to analyze struggles
+    // Collect data from question history, just focusing on topics and count
     const history = await db.execute(
       `SELECT 
         qh.topic as topic, 
-        COUNT(*) as question_count,
-        COUNT(CASE WHEN qh.complete_answer IS NOT NULL THEN 1 END) as completed_with_help,
-        0 as request_count
+        COUNT(*) as question_count
       FROM question_history qh
       WHERE qh.user_id = ${studentId} AND qh.topic IS NOT NULL
       GROUP BY qh.topic
       ORDER BY question_count DESC`
     );
     
-    // Map the raw results to the expected format with severity level calculation
+    // Map the raw results to the simplified format
     return (history.rows || []).map(row => {
-      // Calculate severity based on multiple factors
-      let severityScore = 0;
-      
-      // Factor 1: How many requests for help
-      if (parseInt(row.request_count) > 5) severityScore += 3;
-      else if (parseInt(row.request_count) > 2) severityScore += 2;
-      else if (parseInt(row.request_count) > 0) severityScore += 1;
-      
-      // Factor 2: Percentage of questions needing complete answers
-      const helpPercentage = parseInt(row.question_count) > 0 ? 
-                            parseInt(row.completed_with_help) / parseInt(row.question_count) : 0;
-      if (helpPercentage > 0.7) severityScore += 3;
-      else if (helpPercentage > 0.4) severityScore += 2;
-      else if (helpPercentage > 0.2) severityScore += 1;
-      
-      // Factor 3: Average time spent - using a default assumption instead of the missing column
-      const avgCompletionTime = 300; // Default 5 minutes, as updated_at doesn't exist
-      
-      // Determine severity level
-      let severityLevel: 'low' | 'medium' | 'high' = 'low';
-      if (severityScore >= 4) severityLevel = 'high';
-      else if (severityScore >= 2) severityLevel = 'medium';
-      
       return {
-        topic: row.topic,
-        requestCount: parseInt(row.request_count) || 0,
-        questionCount: parseInt(row.question_count) || 0,
-        averageCompletionTime: avgCompletionTime,
-        completedWithHelp: parseInt(row.completed_with_help) || 0,
-        severityLevel
+        topic: String(row.topic),
+        questionCount: parseInt(row.question_count) || 0
       };
     });
   }
@@ -953,30 +916,18 @@ export class MemStorage implements IStorage {
   // Student analytics methods
   async getStudentStruggles(studentId: number): Promise<{ 
     topic: string; 
-    requestCount: number; 
     questionCount: number;
-    averageCompletionTime: number;
-    completedWithHelp: number;
-    severityLevel: 'low' | 'medium' | 'high';
   }[]> {
     // In-memory implementation doesn't track this data in detail
     // Return simulated data for demonstration purposes
     return [
       {
         topic: "Chemical Bonds",
-        requestCount: 3,
-        questionCount: 5,
-        averageCompletionTime: 420, // 7 minutes in seconds
-        completedWithHelp: 2,
-        severityLevel: 'medium'
+        questionCount: 5
       },
       {
         topic: "Stoichiometry",
-        requestCount: 5,
-        questionCount: 8,
-        averageCompletionTime: 540, // 9 minutes in seconds
-        completedWithHelp: 4,
-        severityLevel: 'high'
+        questionCount: 8
       }
     ];
   }
