@@ -7,6 +7,9 @@ import {
   insertAnswerSchema, 
   insertProfessorRequestSchema, 
   insertQuestionHistorySchema,
+  insertClassSchema,
+  insertEnrollmentSchema,
+  insertTopicRequestSchema,
   CHEMISTRY_TOPICS
 } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
