@@ -226,7 +226,7 @@ export default function ClassDetails() {
           <div className="grid gap-6">
             {/* Common Struggle Topics */}
             <Card>
-              <CardHeader>
+              <CardHeader className="text-center">
                 <CardTitle>Common Struggle Topics</CardTitle>
                 <CardDescription>
                   Topics that students in this class are asking questions about
@@ -238,19 +238,19 @@ export default function ClassDetails() {
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
                 ) : classStruggles && classStruggles.length > 0 ? (
-                  <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+                  <div className="grid gap-6 grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto">
                     {classStruggles
                       .filter(topic => topic.percentOfStudents > 0)
                       .sort((a, b) => b.percentOfStudents - a.percentOfStudents)
                       .map((topic) => (
                         <div 
                           key={topic.topic} 
-                          className={`border p-4 rounded-lg ${
+                          className={`border p-5 rounded-lg shadow-sm ${
                             topic.percentOfStudents >= 50 ? 'border-orange-300 bg-orange-50' : 'border-muted'
                           }`}
                         >
-                          <h3 className="font-semibold text-lg">{topic.topic}</h3>
-                          <div className="flex justify-between mt-2 items-center">
+                          <h3 className="font-semibold text-lg text-center mb-3">{topic.topic}</h3>
+                          <div className="flex justify-between items-center">
                             <p className="text-sm text-muted-foreground">
                               {topic.count} questions asked
                             </p>
@@ -278,7 +278,7 @@ export default function ClassDetails() {
           <div className="grid md:grid-cols-3 gap-6">
             {/* Student List */}
             <Card className="md:col-span-1">
-              <CardHeader>
+              <CardHeader className="text-center">
                 <CardTitle>Enrolled Students</CardTitle>
                 <CardDescription>
                   {students.length} student{students.length !== 1 ? 's' : ''} in this class
@@ -309,7 +309,7 @@ export default function ClassDetails() {
 
             {/* Student Details */}
             <Card className="md:col-span-2">
-              <CardHeader>
+              <CardHeader className="text-center">
                 <CardTitle>Student Performance</CardTitle>
                 <CardDescription>
                   Select a student to view their detailed progress
@@ -331,15 +331,15 @@ export default function ClassDetails() {
                     {(() => {
                       const student = students.find(s => s.id === selectedStudentId);
                       return (
-                        <div className="flex items-center">
-                          <Avatar className="h-12 w-12 mr-4">
-                            <AvatarFallback>{(student?.firstName?.[0] || '') + (student?.lastName?.[0] || '')}</AvatarFallback>
+                        <div className="flex flex-col items-center text-center">
+                          <Avatar className="h-16 w-16 mb-3">
+                            <AvatarFallback className="text-lg">{(student?.firstName?.[0] || '') + (student?.lastName?.[0] || '')}</AvatarFallback>
                           </Avatar>
                           <div>
-                            <h3 className="font-semibold text-lg">
+                            <h3 className="font-semibold text-xl">
                               {student?.fullName || `${student?.firstName || ''} ${student?.lastName || ''}` || student?.username}
                             </h3>
-                            <p className="text-muted-foreground">{student?.email}</p>
+                            <p className="text-muted-foreground text-sm">{student?.email}</p>
                           </div>
                         </div>
                       );
@@ -349,21 +349,21 @@ export default function ClassDetails() {
                     
                     {/* Struggle Topics */}
                     <div className="space-y-4">
-                      <h3 className="font-semibold">Topic Performance</h3>
+                      <h3 className="font-semibold text-center">Topic Performance</h3>
                       
-                      <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+                      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto">
                         {studentStruggles
                           .sort((a, b) => b.questionCount - a.questionCount)
                           .map((struggle) => {
                             return (
                               <div 
                                 key={struggle.topic} 
-                                className={`border rounded-lg p-4 ${
+                                className={`border rounded-lg p-5 shadow-sm ${
                                   struggle.questionCount >= 5 ? 'border-orange-300 bg-orange-50' : 'border-muted'
                                 }`}
                               >
-                                <h4 className="font-medium text-lg">{struggle.topic}</h4>
-                                <div className="mt-3 flex justify-between items-center">
+                                <h4 className="font-medium text-lg text-center mb-3">{struggle.topic}</h4>
+                                <div className="flex justify-between items-center">
                                   <p className="text-sm text-muted-foreground">
                                     Questions asked
                                   </p>
