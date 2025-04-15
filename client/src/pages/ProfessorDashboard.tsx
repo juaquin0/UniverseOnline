@@ -121,9 +121,9 @@ const ProfessorDashboard = () => {
             </div>
             <div className="flex items-center space-x-4">
               <Link href="/">
-                <a className="text-primary hover:text-primary-dark text-sm font-medium">
+                <button className="text-primary hover:text-primary-dark text-sm font-medium">
                   Return to Student View
-                </a>
+                </button>
               </Link>
             </div>
           </div>
@@ -134,50 +134,41 @@ const ProfessorDashboard = () => {
         <div className="mb-6">
           <div className="flex justify-center border-b border-gray-200">
             <nav className="-mb-px flex space-x-8">
-              <Link href="/professor-dashboard">
-                <a className={`${
+              <button
+                className={`${
                   activeTab === 'overview' 
                     ? 'border-primary text-primary' 
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-                   onClick={(e) => {
-                     e.preventDefault();
-                     setActiveTab('overview');
-                   }}>
-                  Overview
-                </a>
-              </Link>
-              <Link href="/professor-dashboard?tab=student-requests">
-                <a className={`${
+                onClick={() => setActiveTab('overview')}
+              >
+                Overview
+              </button>
+              <button
+                className={`${
                   activeTab === 'student-requests' 
                     ? 'border-primary text-primary' 
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm relative`}
-                   onClick={(e) => {
-                     e.preventDefault();
-                     setActiveTab('student-requests');
-                   }}>
-                  Student Requests
-                  {topicRequests && topicRequests.filter(req => !req.resolved).length > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
-                      {topicRequests.filter(req => !req.resolved).length}
-                    </span>
-                  )}
-                </a>
-              </Link>
-              <Link href="/professor-dashboard?tab=classes">
-                <a className={`${
+                onClick={() => setActiveTab('student-requests')}
+              >
+                Student Requests
+                {topicRequests && topicRequests.filter(req => !req.resolved).length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                    {topicRequests.filter(req => !req.resolved).length}
+                  </span>
+                )}
+              </button>
+              <button
+                className={`${
                   activeTab === 'classes' 
                     ? 'border-primary text-primary' 
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
-                   onClick={(e) => {
-                     e.preventDefault();
-                     setActiveTab('classes');
-                   }}>
-                  Classes
-                </a>
-              </Link>
+                onClick={() => setActiveTab('classes')}
+              >
+                Classes
+              </button>
             </nav>
           </div>
           
@@ -306,9 +297,9 @@ const ProfessorDashboard = () => {
                           <div key={question.id} className="flex items-center justify-between">
                             <div className="text-sm line-clamp-1 flex-1">
                               <Link href={`/ask?id=${question.id}`}>
-                                <a className="text-primary hover:text-primary-dark">
+                                <button className="text-primary hover:text-primary-dark text-left w-full">
                                   {question.text}
-                                </a>
+                                </button>
                               </Link>
                             </div>
                             <Badge variant="outline">{question.views} views</Badge>
@@ -381,13 +372,9 @@ const ProfessorDashboard = () => {
             <TabsContent value="classes" className="mt-6">
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-semibold">Your Classes</h2>
-                <Link href="/class-enrollment">
-                  <a>
-                    <Button>
-                      Manage Classes
-                    </Button>
-                  </a>
-                </Link>
+                <Button onClick={() => window.location.href = "/class-enrollment"}>
+                  Manage Classes
+                </Button>
               </div>
               
               <Card>
@@ -409,13 +396,9 @@ const ProfessorDashboard = () => {
                       <School className="h-12 w-12 mx-auto mb-4 text-neutral-300" />
                       <p className="text-lg font-medium">No classes created</p>
                       <p className="text-sm mb-6">You haven't created any classes yet.</p>
-                      <Link href="/class-enrollment">
-                        <a>
-                          <Button>
-                            Create Your First Class
-                          </Button>
-                        </a>
-                      </Link>
+                      <Button onClick={() => window.location.href = "/class-enrollment"}>
+                        Create Your First Class
+                      </Button>
                     </div>
                   ) : (
                     <div className="space-y-6">
@@ -434,19 +417,19 @@ const ProfessorDashboard = () => {
                               </div>
                             </div>
                             <div className="flex items-center space-x-2">
-                              <Link href={`/class/${cls.id}`}>
-                                <a>
-                                  <Button variant="default">
-                                    <Users className="mr-2 h-4 w-4" />
-                                    View Students
-                                  </Button>
-                                </a>
-                              </Link>
-                              <Link href={`/class-enrollment?id=${cls.id}`}>
-                                <a>
-                                  <Button variant="outline">Manage Class</Button>
-                                </a>
-                              </Link>
+                              <Button 
+                                variant="default" 
+                                onClick={() => window.location.href = `/class/${cls.id}`}
+                              >
+                                <Users className="mr-2 h-4 w-4" />
+                                View Students
+                              </Button>
+                              <Button 
+                                variant="outline" 
+                                onClick={() => window.location.href = `/class-enrollment?id=${cls.id}`}
+                              >
+                                Manage Class
+                              </Button>
                             </div>
                           </div>
                           {cls.description && (
