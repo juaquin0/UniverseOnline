@@ -12,6 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import universeLogoPath from "@assets/UniVerseAIOnlinev2.png";
 
 // Login form schema
 const loginSchema = z.object({
@@ -84,7 +85,7 @@ export default function AuthPage() {
               </p>
               <div className="flex justify-center">
                 <img
-                  src="/attached_assets/UniVerseAIOnlinev2.png"
+                  src={universeLogoPath}
                   alt="UniVerseAI Online Logo"
                   className="w-64 object-contain"
                 />

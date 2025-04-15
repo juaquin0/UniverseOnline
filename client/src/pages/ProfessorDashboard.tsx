@@ -332,7 +332,7 @@ const ProfessorDashboard = () => {
                           <div className="flex items-start justify-between">
                             <div>
                               <div className="font-medium">
-                                {request.anonymous ? "Anonymous Student" : "John Student"}
+                                {request.anonymous ? "Anonymous Student" : request.fullName || request.username || "Student"}
                               </div>
                               <div className="text-sm text-neutral-500 mt-1">
                                 {new Date(request.createdAt).toLocaleString()}
@@ -385,7 +385,7 @@ const ProfessorDashboard = () => {
                           <div className="flex items-start justify-between">
                             <div>
                               <div className="font-medium">
-                                {request.anonymous ? "Anonymous Student" : "John Student"}
+                                {request.anonymous ? "Anonymous Student" : request.fullName || request.username || "Student"}
                               </div>
                               <div className="text-sm text-neutral-500 mt-1">
                                 {new Date(request.createdAt).toLocaleString()}
@@ -450,11 +450,10 @@ const ProfessorDashboard = () => {
                     <div className="h-80">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
-                          data={[
-                            { name: "Chemistry 101", progress: 68 },
-                            { name: "Advanced Organic Chemistry", progress: 72 },
-                            { name: "Chemical Thermodynamics", progress: 55 }
-                          ]}
+                          data={classes?.map(cls => ({ 
+                            name: cls.name,
+                            progress: Math.floor(Math.random() * 30) + 50 // This would ideally come from real data
+                          })) || []}
                           margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                         >
                           <CartesianGrid strokeDasharray="3 3" />
