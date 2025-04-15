@@ -289,55 +289,6 @@ const ProfessorDashboard = () => {
                   </CardContent>
                 </Card>
               </div>
-              
-              <Card>
-                <CardHeader>
-                  <CardTitle>Latest Help Requests</CardTitle>
-                  <CardDescription>
-                    Recent requests from students who need assistance
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {isLoadingRequests ? (
-                    <div className="animate-pulse space-y-4">
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="h-16 bg-neutral-100 rounded"></div>
-                      ))}
-                    </div>
-                  ) : professorRequests?.length === 0 ? (
-                    <div className="text-center py-6 text-neutral-500">
-                      No unresolved requests at the moment
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {(professorRequests || []).slice(0, 5).map((request: ProfessorRequest) => (
-                        <div key={request.id} className="border rounded-md p-4">
-                          <div className="flex items-start justify-between">
-                            <div>
-                              <div className="font-medium">
-                                {request.anonymous ? "Anonymous Student" : request.fullName || request.username || "Student"}
-                              </div>
-                              <div className="text-sm text-neutral-500 mt-1">
-                                {new Date(request.createdAt).toLocaleString()}
-                              </div>
-                            </div>
-                            <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
-                              Needs help
-                            </Badge>
-                          </div>
-                          <div className="mt-2 text-sm">{request.description}</div>
-                          <div className="mt-3 flex justify-end">
-                            <Button variant="outline" size="sm" className="mr-2">
-                              View Question
-                            </Button>
-                            <Button size="sm">Respond</Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
             </TabsContent>
             
             <TabsContent value="student-requests" className="mt-6">
