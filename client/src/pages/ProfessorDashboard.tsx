@@ -39,6 +39,9 @@ interface ProfessorRequest {
   anonymous: boolean;
   createdAt: string;
   questionId: number;
+  userId?: number;
+  username?: string;
+  fullName?: string;
 }
 
 interface Class {
