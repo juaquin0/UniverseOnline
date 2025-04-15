@@ -159,13 +159,8 @@ const ProfessorDashboard = () => {
                 )}
               </TabsTrigger>
 
-              <TabsTrigger value="classes" className="relative">
+              <TabsTrigger value="classes">
                 Classes
-                {topicRequests && topicRequests.filter(req => !req.resolved).length > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
-                    {topicRequests.filter(req => !req.resolved).length}
-                  </span>
-                )}
               </TabsTrigger>
             </TabsList>
             
@@ -305,60 +300,6 @@ const ProfessorDashboard = () => {
             <TabsContent value="student-requests" className="mt-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Student Help Requests</CardTitle>
-                  <CardDescription>
-                    Manage and respond to students who need assistance
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {isLoadingRequests ? (
-                    <div className="animate-pulse space-y-4">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className="h-20 bg-neutral-100 rounded"></div>
-                      ))}
-                    </div>
-                  ) : professorRequests?.length === 0 ? (
-                    <div className="text-center py-12 text-neutral-500">
-                      <AlertCircle className="h-12 w-12 mx-auto mb-4 text-neutral-300" />
-                      <p className="text-lg font-medium">No unresolved requests</p>
-                      <p className="text-sm">All student help requests have been resolved.</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {(professorRequests || []).map((request: ProfessorRequest) => (
-                        <div key={request.id} className="border rounded-md p-4">
-                          <div className="flex items-start justify-between">
-                            <div>
-                              <div className="font-medium">
-                                {request.anonymous ? "Anonymous Student" : request.fullName || request.username || "Student"}
-                              </div>
-                              <div className="text-sm text-neutral-500 mt-1">
-                                {new Date(request.createdAt).toLocaleString()}
-                              </div>
-                            </div>
-                            <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
-                              Needs help
-                            </Badge>
-                          </div>
-                          <div className="mt-2">{request.description}</div>
-                          <div className="mt-4 flex justify-end">
-                            <Button variant="outline" className="mr-2">
-                              View Question
-                            </Button>
-                            <Button variant="outline" className="mr-2">
-                              Email Student
-                            </Button>
-                            <Button>Mark Resolved</Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-              
-              <Card className="mt-8">
-                <CardHeader>
                   <CardTitle>Topic Requests from Students</CardTitle>
                   <CardDescription>
                     Students have requested help with these chemistry topics
@@ -430,9 +371,9 @@ const ProfessorDashboard = () => {
               
               <Card>
                 <CardHeader>
-                  <CardTitle>Your Classes</CardTitle>
+                  <CardTitle>Manage your chemistry classes</CardTitle>
                   <CardDescription>
-                    Manage your chemistry classes
+                    View and manage your active chemistry classes
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
