@@ -170,9 +170,23 @@ const ProfessorDashboard = () => {
           <Tabs defaultValue="overview" onValueChange={setActiveTab} value={activeTab}>
             <TabsList>
               <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="student-requests">Student Requests</TabsTrigger>
-              <TabsTrigger value="analytics">Analytics</TabsTrigger>
-              <TabsTrigger value="classes">Classes</TabsTrigger>
+              <TabsTrigger value="student-requests" className="relative">
+                Student Requests
+                {topicRequests && topicRequests.filter(req => !req.resolved).length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                    {topicRequests.filter(req => !req.resolved).length}
+                  </span>
+                )}
+              </TabsTrigger>
+
+              <TabsTrigger value="classes" className="relative">
+                Classes
+                {topicRequests && topicRequests.filter(req => !req.resolved).length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs text-white">
+                    {topicRequests.filter(req => !req.resolved).length}
+                  </span>
+                )}
+              </TabsTrigger>
             </TabsList>
             
             <TabsContent value="overview" className="mt-6">
@@ -411,96 +425,6 @@ const ProfessorDashboard = () => {
                   )}
                 </CardContent>
               </Card>
-            </TabsContent>
-            
-            <TabsContent value="analytics" className="mt-6">
-              {/* Analytics controls bar */}
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-semibold">Student Performance Analytics</h2>
-                <div className="flex space-x-3">
-                  <Button 
-                    variant="outline" 
-                    onClick={() => exportStudentData()}
-                    disabled={isLoadingStruggleTopics}
-                  >
-                    Export Topic Data
-                  </Button>
-                  <Button 
-                    variant="outline"
-                    onClick={() => {
-                      // Export more comprehensive student data
-                      // This would combine user data with their question history
-                      alert("Full student report will be generated and downloaded");
-                    }}
-                  >
-                    Export Full Student Report
-                  </Button>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card className="col-span-1">
-                  <CardHeader>
-                    <CardTitle>Student Progress</CardTitle>
-                    <CardDescription>
-                      Average progress across all classes
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="h-80">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={classes?.map(cls => ({ 
-                            name: cls.name,
-                            progress: Math.floor(Math.random() * 30) + 50 // This would ideally come from real data
-                          })) || []}
-                          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="name" />
-                          <YAxis domain={[0, 100]} />
-                          <Tooltip formatter={(value) => [`${value}%`, "Progress"]} />
-                          <Bar dataKey="progress" fill="#0066FF" />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </CardContent>
-                </Card>
-                
-                <Card className="col-span-1">
-                  <CardHeader>
-                    <CardTitle>Topic Distribution</CardTitle>
-                    <CardDescription>
-                      Questions by topic area
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="h-80">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={struggleTopics || []}
-                            cx="50%"
-                            cy="50%"
-                            labelLine={false}
-                            outerRadius={80}
-                            fill="#8884d8"
-                            dataKey="count"
-                            nameKey="topic"
-                            label={({ topic, percent }) => `${topic || "Unknown"}: ${(percent * 100).toFixed(0)}%`}
-                          >
-                            {(struggleTopics || []).map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                            ))}
-                          </Pie>
-                          <Tooltip />
-                          <Legend />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
             </TabsContent>
             
             <TabsContent value="classes" className="mt-6">
