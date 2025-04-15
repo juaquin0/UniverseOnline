@@ -176,26 +176,38 @@ const ProfessorDashboard = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Students</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Classes</CardTitle>
+                    <School className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">74</div>
+                    <div className="text-2xl font-bold">
+                      {isLoadingClasses ? (
+                        <div className="animate-pulse h-8 w-12 bg-neutral-200 rounded"></div>
+                      ) : (
+                        classes?.length || 0
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      Across 3 classes
+                      Active classes
                     </p>
                   </CardContent>
                 </Card>
                 
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Active Questions</CardTitle>
+                    <CardTitle className="text-sm font-medium">Topic Requests</CardTitle>
                     <BookOpen className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">245</div>
+                    <div className="text-2xl font-bold">
+                      {isLoadingTopicRequests ? (
+                        <div className="animate-pulse h-8 w-12 bg-neutral-200 rounded"></div>
+                      ) : (
+                        topicRequests?.filter(req => !req.resolved).length || 0
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      +22% from last month
+                      Unresolved topic requests
                     </p>
                   </CardContent>
                 </Card>
