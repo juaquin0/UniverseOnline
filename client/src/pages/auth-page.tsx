@@ -141,29 +141,7 @@ function LoginForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (dat
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="isProf"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                  <FormControl>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        id="isProf"
-                      />
-                      <Label
-                        htmlFor="isProf"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
-                        Log in as a professor
-                      </Label>
-                    </div>
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+
           </CardContent>
           <CardFooter>
             <Button className="w-full" type="submit" disabled={isLoading}>
