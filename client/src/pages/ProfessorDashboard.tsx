@@ -356,6 +356,64 @@ const ProfessorDashboard = () => {
                   )}
                 </CardContent>
               </Card>
+              
+              <Card className="mt-8">
+                <CardHeader>
+                  <CardTitle>Topic Requests from Students</CardTitle>
+                  <CardDescription>
+                    Students have requested help with these chemistry topics
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoadingTopicRequests ? (
+                    <div className="animate-pulse space-y-4">
+                      {[1, 2, 3].map(i => (
+                        <div key={i} className="h-24 bg-neutral-100 rounded-md"></div>
+                      ))}
+                    </div>
+                  ) : !topicRequests || topicRequests.length === 0 ? (
+                    <div className="text-center py-8 text-neutral-500">
+                      <Clock className="h-12 w-12 mx-auto mb-4 text-neutral-300" />
+                      <p className="text-lg font-medium">No topic requests</p>
+                      <p className="text-sm">Students haven't submitted any topic requests yet.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {topicRequests.filter(req => !req.resolved).map((request) => (
+                        <div key={request.id} className="border rounded-md p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="font-medium flex items-center">
+                                <span className="text-primary mr-2">{request.topic}</span>
+                                <Badge variant="outline">Topic Request</Badge>
+                              </div>
+                              <div className="text-xs text-neutral-500 mt-1">
+                                {new Date(request.createdAt).toLocaleDateString()}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="mt-2 text-sm">{request.description}</div>
+                          <div className="mt-4 flex justify-end">
+                            <Button 
+                              onClick={() => resolveTopicRequestMutation.mutate(request.id)}
+                              disabled={resolveTopicRequestMutation.isPending}
+                            >
+                              {resolveTopicRequestMutation.isPending ? (
+                                <>
+                                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                                  Processing...
+                                </>
+                              ) : (
+                                "Mark as Resolved"
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </TabsContent>
             
             <TabsContent value="classes" className="mt-6">
