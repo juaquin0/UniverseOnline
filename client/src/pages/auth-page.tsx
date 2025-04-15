@@ -17,7 +17,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
-  isProf: z.boolean().default(false),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -104,7 +103,6 @@ function LoginForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (dat
     defaultValues: {
       username: "",
       password: "",
-      isProf: false,
     },
   });
 
