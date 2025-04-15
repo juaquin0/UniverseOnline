@@ -665,6 +665,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  apiRouter.patch('/topic-requests/:id/resolve', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const requestId = parseInt(req.params.id);
+      await storage.resolveTopicRequest(requestId);
+      res.json({ message: "Topic request marked as resolved" });
+    } catch (error) {
+      console.error('Error resolving topic request:', error);
+      res.status(500).json({ message: 'Error resolving topic request' });
+    }
+  });
+  
   app.use('/api', apiRouter);
   
   const httpServer = createServer(app);
