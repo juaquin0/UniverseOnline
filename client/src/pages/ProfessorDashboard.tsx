@@ -85,8 +85,19 @@ const ProfessorDashboard = () => {
   });
   
   // Query for professor's topic requests
+  // Debug the current user information including isProf attribute
+  const { data: currentUser, isLoading: isLoadingUser } = useQuery({
+    queryKey: ["/api/auth/user"],
+    onSuccess: (data) => {
+      console.log("Current user:", data);
+    }
+  });
+
   const { data: topicRequests, isLoading: isLoadingTopicRequests } = useQuery<TopicRequest[]>({
     queryKey: ["/api/topic-requests"],
+    onError: (error) => {
+      console.error("Error fetching topic requests:", error);
+    }
   });
   
   // Mutation to mark topic request as resolved
