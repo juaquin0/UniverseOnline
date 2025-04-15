@@ -100,6 +100,7 @@ export interface IStorage {
   // Topic request management
   createTopicRequest(request: InsertTopicRequest): Promise<TopicRequest>;
   getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]>;
+  resolveTopicRequest(id: number): Promise<void>;
   
   // Session store for express-session
   sessionStore: session.Store;
@@ -633,6 +634,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(topicRequests.professorId, professorId))
       .orderBy(desc(topicRequests.createdAt));
   }
+  
+  async resolveTopicRequest(id: number): Promise<void> {
+    await db
+      .update(topicRequests)
+      .set({ resolved: true })
+      .where(eq(topicRequests.id, id));
+  }
 }
 
 // In-memory storage implementation remains for reference
@@ -1096,6 +1104,14 @@ export class MemStorage implements IStorage {
     return Array.from(this.topicRequests.values())
       .filter(tr => tr.professorId === professorId)
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+  
+  async resolveTopicRequest(id: number): Promise<void> {
+    const request = this.topicRequests.get(id);
+    if (request) {
+      request.resolved = true;
+      this.topicRequests.set(id, request);
+    }
   }
 
   // Initialize sample data
