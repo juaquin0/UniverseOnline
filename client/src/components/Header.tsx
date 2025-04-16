@@ -35,15 +35,25 @@ const Header = () => {
 
             <div className="flex items-center">
               <div className="hidden md:block">
-                <Link href="/" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
-                  Ask a Question
-                </Link>
-                <Link href="/progress" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/progress' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
-                  My Progress
-                </Link>
-                <Link href="/class-enrollment" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/class-enrollment' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
-                  Classes
-                </Link>
+                {user && user.isProf ? (
+                  /* Professor view - only show Classes tab */
+                  <Link href="/class-enrollment" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/class-enrollment' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                    Classes
+                  </Link>
+                ) : (
+                  /* Student view - show all tabs */
+                  <>
+                    <Link href="/" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                      Ask a Question
+                    </Link>
+                    <Link href="/progress" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/progress' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                      My Progress
+                    </Link>
+                    <Link href="/class-enrollment" className={`ml-4 px-3 py-2 rounded-md text-sm font-medium ${location === '/class-enrollment' ? 'text-primary font-semibold' : 'text-neutral-600 hover:text-neutral-800'}`}>
+                      Classes
+                    </Link>
+                  </>
+                )}
               </div>
 
               <div className="ml-4 relative flex-shrink-0">
@@ -159,30 +169,45 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/" className="flex w-full cursor-pointer items-center py-2">
-                <span className="bg-primary/10 p-1 rounded mr-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9.31 9.31 5.438 13.18a1.5 1.5 0 0 0 0 2.122l5.263 5.262a1.5 1.5 0 0 0 2.121 0l5.263-5.262a1.5 1.5 0 0 0 0-2.121l-3.878-3.875"/><path d="m9.31 15.19 5.38-5.38M15 9h.01V9H15ZM9 15h.01V15H9Z"/></svg>
-                </span>
-                <span>Ask a Question</span>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/progress" className="flex w-full cursor-pointer items-center py-2">
-                <span className="bg-primary/10 p-1 rounded mr-2">
-                  <User className="h-4 w-4 text-primary" />
-                </span>
-                <span>My Progress</span>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/class-enrollment" className="flex w-full cursor-pointer items-center py-2">
-                <span className="bg-primary/10 p-1 rounded mr-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                </span>
-                <span>Classes</span>
-            </Link>
-          </DropdownMenuItem>
+          {user.isProf ? (
+            /* Professor view - only show Classes option */
+            <DropdownMenuItem asChild>
+              <Link href="/class-enrollment" className="flex w-full cursor-pointer items-center py-2">
+                  <span className="bg-primary/10 p-1 rounded mr-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  </span>
+                  <span>Classes</span>
+              </Link>
+            </DropdownMenuItem>
+          ) : (
+            /* Student view - show all options */
+            <>
+              <DropdownMenuItem asChild>
+                <Link href="/" className="flex w-full cursor-pointer items-center py-2">
+                    <span className="bg-primary/10 p-1 rounded mr-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9.31 9.31 5.438 13.18a1.5 1.5 0 0 0 0 2.122l5.263 5.262a1.5 1.5 0 0 0 2.121 0l5.263-5.262a1.5 1.5 0 0 0 0-2.121l-3.878-3.875"/><path d="m9.31 15.19 5.38-5.38M15 9h.01V9H15ZM9 15h.01V15H9Z"/></svg>
+                    </span>
+                    <span>Ask a Question</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/progress" className="flex w-full cursor-pointer items-center py-2">
+                    <span className="bg-primary/10 p-1 rounded mr-2">
+                      <User className="h-4 w-4 text-primary" />
+                    </span>
+                    <span>My Progress</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/class-enrollment" className="flex w-full cursor-pointer items-center py-2">
+                    <span className="bg-primary/10 p-1 rounded mr-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    </span>
+                    <span>Classes</span>
+                </Link>
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="cursor-pointer py-2"
