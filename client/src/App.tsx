@@ -16,6 +16,7 @@ import AuthPage from "@/pages/auth-page";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { NotificationsProvider } from "@/hooks/use-notifications";
 
 import React from "react";
 
@@ -74,8 +75,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Router />
-        <Toaster />
+        <NotificationsProvider>
+          <Router />
+          <Toaster />
+        </NotificationsProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

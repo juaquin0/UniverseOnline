@@ -87,6 +87,10 @@ export default function ClassDetails() {
   });
   const [requestFilter, setRequestFilter] = useState<'all' | 'active' | 'resolved'>('all');
   const classId = parseInt(id);
+  
+  // Get the tab from URL parameters if any
+  const [location] = window.location.search.match(/tab=([^&]+)/) || [];
+  const initialTab = location ? location.split('=')[1] : 'overview';
 
   // Fetch class details
   const { data: classDetails, isLoading: classLoading } = useQuery({
@@ -407,7 +411,7 @@ export default function ClassDetails() {
         </DialogContent>
       </Dialog>
 
-      <Tabs defaultValue="overview" className="w-full">
+      <Tabs defaultValue={initialTab} className="w-full">
         <TabsList className="mb-4">
           <TabsTrigger value="overview">Class Overview</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
