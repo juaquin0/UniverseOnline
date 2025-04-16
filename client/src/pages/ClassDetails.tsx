@@ -171,7 +171,7 @@ export default function ClassDetails() {
 
   if (!classDetails || !students) {
     return (
-      <div className="container max-w-4xl mx-auto py-6 px-6">
+      <div className="container max-w-4xl mx-auto py-6 px-4 lg:px-0">
         <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
           <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
           <h2 className="text-2xl font-bold tracking-tight">Class not found</h2>
@@ -184,7 +184,7 @@ export default function ClassDetails() {
   }
 
   return (
-    <div className="container max-w-4xl mx-auto py-6 px-6">
+    <div className="container max-w-4xl mx-auto py-6 px-4 lg:px-0">
       <div className="flex items-center mb-4">
         <Button 
           variant="ghost" 
@@ -250,7 +250,7 @@ export default function ClassDetails() {
                           <h3 className="font-semibold text-lg mb-4">{topic.topic}</h3>
                           <div className="flex justify-between items-center text-sm text-gray-600">
                             <div>
-                              {Math.round(topic.percentOfStudents * 100)}% of students
+                              {Math.min(100, Math.round(topic.percentOfStudents * 100))}% of students
                             </div>
                             <div>
                               {topic.count} question{topic.count !== 1 ? 's' : ''}
