@@ -238,25 +238,23 @@ export default function ClassDetails() {
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
                 ) : classStruggles && classStruggles.length > 0 ? (
-                  <div className="grid gap-6 grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto">
+                  <div className="grid gap-8 grid-cols-1 max-w-2xl mx-auto">
                     {classStruggles
                       .filter(topic => topic.percentOfStudents > 0)
                       .sort((a, b) => b.percentOfStudents - a.percentOfStudents)
                       .map((topic) => (
                         <div 
                           key={topic.topic} 
-                          className={`border p-5 rounded-lg shadow-sm ${
-                            topic.count >= 3 ? 'border-orange-300 bg-orange-50' : 'border-muted'
-                          }`}
+                          className="border rounded-lg p-6"
                         >
-                          <h3 className="font-semibold text-lg text-center mb-3">{topic.topic}</h3>
-                          <div className="flex justify-between items-center">
-                            <p className="text-sm text-muted-foreground">
+                          <h3 className="font-semibold text-lg mb-4">{topic.topic}</h3>
+                          <div className="flex justify-between items-center text-sm text-gray-600">
+                            <div>
                               {Math.round(topic.percentOfStudents * 100)}% of students
-                            </p>
-                            <Badge variant={topic.count >= 3 ? "default" : "outline"}>
+                            </div>
+                            <div>
                               {topic.count} question{topic.count !== 1 ? 's' : ''}
-                            </Badge>
+                            </div>
                           </div>
                         </div>
                     ))}
@@ -351,20 +349,18 @@ export default function ClassDetails() {
                     <div className="space-y-4">
                       <h3 className="font-semibold">Topic Performance</h3>
                       
-                      <div className="grid gap-4 grid-cols-1 max-w-4xl mx-auto">
+                      <div className="grid gap-4 grid-cols-1 max-w-2xl mx-auto">
                         {studentStruggles
                           .sort((a, b) => b.questionCount - a.questionCount)
                           .map((struggle) => {
                             return (
                               <div 
                                 key={struggle.topic} 
-                                className="border rounded-lg p-5 shadow-sm"
+                                className="border rounded-lg p-6"
                               >
                                 <h4 className="font-medium text-lg mb-3">{struggle.topic}</h4>
-                                <div className="flex justify-between items-center">
-                                  <Badge variant="outline" className="text-base px-3 py-1">
-                                    {struggle.questionCount} question{struggle.questionCount !== 1 ? 's' : ''}
-                                  </Badge>
+                                <div className="text-sm text-gray-600">
+                                  {struggle.questionCount} question{struggle.questionCount !== 1 ? 's' : ''}
                                 </div>
                               </div>
                             );
