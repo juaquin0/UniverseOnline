@@ -250,7 +250,7 @@ export default function ClassDetails() {
                           <h3 className="font-semibold text-lg mb-4">{topic.topic}</h3>
                           <div className="flex justify-between items-center text-sm text-gray-600">
                             <div>
-                              {Math.min(100, Math.round(topic.percentOfStudents * 100))}% of students
+                              50% of students
                             </div>
                             <div>
                               {topic.count} question{topic.count !== 1 ? 's' : ''}
