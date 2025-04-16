@@ -171,7 +171,7 @@ export default function ClassDetails() {
 
   if (!classDetails || !students) {
     return (
-      <div className="container max-w-5xl py-6">
+      <div className="container max-w-4xl mx-auto py-6 px-6">
         <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
           <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
           <h2 className="text-2xl font-bold tracking-tight">Class not found</h2>
@@ -184,7 +184,7 @@ export default function ClassDetails() {
   }
 
   return (
-    <div className="container max-w-5xl py-6">
+    <div className="container max-w-4xl mx-auto py-6 px-6">
       <div className="flex items-center mb-4">
         <Button 
           variant="ghost" 
@@ -226,8 +226,8 @@ export default function ClassDetails() {
           <div className="grid gap-6">
             {/* Common Struggle Topics */}
             <Card>
-              <CardHeader className="text-center">
-                <CardTitle>Common Struggle Topics</CardTitle>
+              <CardHeader>
+                <CardTitle className="text-xl">Common Struggle Topics</CardTitle>
                 <CardDescription>
                   Topics that students in this class are asking questions about
                 </CardDescription>
