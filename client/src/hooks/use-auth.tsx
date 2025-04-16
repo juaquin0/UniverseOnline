@@ -9,18 +9,17 @@ import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 
-// Create a login data type (username and password only)
+// Create a login data type (email and password only)
 type LoginData = {
-  username: string;
+  email: string;
   password: string;
 };
 
 // Create a type for register data with its own schema
 const registerSchema = z.object({
-  username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Please enter a valid email address"),
-  firstName: z.string().optional(),
-  lastName: z.string().optional(),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(6, "Confirm password must be at least 6 characters"),
   isProf: z.boolean().default(false),
@@ -74,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["/api/auth/user"], user);
       toast({
         title: "Welcome back!",
-        description: `You've successfully logged in as ${user.username}.`,
+        description: `You've successfully logged in as ${user.fullName || user.email}.`,
       });
     },
     onError: (error: Error) => {
@@ -89,7 +88,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Register mutation
   const registerMutation = useMutation({
     mutationFn: async (data: RegisterData) => {
-      const res = await apiRequest("POST", "/api/auth/register", data);
+      // Create a username from email (before @ symbol) if none provided
+      const registerData = {
+        ...data,
+        // Generate username from email (use part before @)
+        username: data.email.split('@')[0].toLowerCase() + Math.floor(Math.random() * 1000)
+      };
+      
+      const res = await apiRequest("POST", "/api/auth/register", registerData);
       return await res.json();
     },
     onSuccess: (user: User) => {
