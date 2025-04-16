@@ -817,6 +817,12 @@ export class MemStorage implements IStorage {
       (user) => user.username === username,
     );
   }
+  
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.email === email,
+    );
+  }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
@@ -828,6 +834,23 @@ export class MemStorage implements IStorage {
     };
     this.users.set(id, user);
     return user;
+  }
+  
+  async updateUser(userId: number, userData: Partial<Omit<User, 'id' | 'createdAt' | 'password'>>): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+    
+    const updatedUser = {
+      ...user,
+      ...userData,
+      // Make sure the fullName is kept in sync
+      fullName: userData.firstName || userData.lastName ? 
+        `${userData.firstName || user.firstName || ''} ${userData.lastName || user.lastName || ''}`.trim() || null 
+        : user.fullName
+    };
+    
+    this.users.set(userId, updatedUser);
+    return updatedUser;
   }
 
   // Question methods

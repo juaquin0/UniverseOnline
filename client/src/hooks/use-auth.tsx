@@ -31,6 +31,13 @@ const registerSchema = z.object({
 
 type RegisterData = z.infer<typeof registerSchema>;
 
+// Create a type for profile update data
+type UpdateProfileData = {
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string;
+};
+
 // Create the authentication context
 type AuthContextType = {
   user: User | null;
@@ -39,6 +46,7 @@ type AuthContextType = {
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<User, Error, RegisterData>;
+  updateProfileMutation: UseMutationResult<User, Error, UpdateProfileData>;
 };
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -120,6 +128,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
   });
+  
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: UpdateProfileData) => {
+      const res = await apiRequest("PATCH", "/api/auth/profile", data);
+      return await res.json();
+    },
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(["/api/auth/user"], user);
+      toast({
+        title: "Profile updated",
+        description: "Your profile information has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Profile update failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   return (
     <AuthContext.Provider
@@ -130,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginMutation,
         registerMutation,
         logoutMutation,
+        updateProfileMutation,
       }}
     >
       {children}

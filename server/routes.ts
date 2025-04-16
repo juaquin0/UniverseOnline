@@ -202,6 +202,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(userWithoutPassword);
   });
   
+  // Update user profile
+  apiRouter.patch('/auth/profile', isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = (req.user as any).id;
+      const { firstName, lastName, email } = req.body;
+      
+      // Validate email format
+      if (email && !email.includes('@')) {
+        return res.status(400).json({ message: "Invalid email format" });
+      }
+      
+      // Check if email is already taken by another user
+      if (email && email !== (req.user as any).email) {
+        const existingUser = await storage.getUserByEmail(email);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(409).json({ message: "Email is already in use" });
+        }
+      }
+      
+      // Update user profile
+      const updatedUser = await storage.updateUser(userId, {
+        firstName: firstName || null,
+        lastName: lastName || null,
+        email: email || (req.user as any).email
+      });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Update the session user
+      req.login(updatedUser, (err) => {
+        if (err) return res.status(500).json({ message: "Failed to update session" });
+        
+        // Return user without password
+        const { password, ...userWithoutPassword } = updatedUser;
+        res.json(userWithoutPassword);
+      });
+    } catch (error) {
+      console.error("Profile update error:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+  
   // Question history routes
   apiRouter.post('/question-history', isAuthenticated, async (req: Request, res: Response) => {
     try {
