@@ -17,7 +17,9 @@ export const users = pgTable("users", {
 
 export const usersRelations = relations(users, ({ many }) => ({
   questionHistory: many(questionHistory),
-  questions: many(questions)
+  questions: many(questions),
+  sentMessages: many(messages, { relationName: "sender" }),
+  receivedMessages: many(messages, { relationName: "recipient" })
 }));
 
 // Session table needed for authentication
