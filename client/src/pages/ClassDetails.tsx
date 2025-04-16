@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Loader2, AlertTriangle, Users, Backpack, FileBarChart, Pencil } from "lucide-react";
+import { Loader2, AlertTriangle, Users, FileBarChart, Pencil, Bell, CheckCircle, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,24 @@ type ClassStruggleTopic = {
   count: number;
   percentOfStudents: number;
   averageSeverity: number;
+};
+
+type TopicRequest = {
+  id: number;
+  studentId: number;
+  professorId: number;
+  topic: string;
+  description: string;
+  resolved: boolean;
+  createdAt: string | Date;
+  student?: {
+    id: number;
+    username: string;
+    email?: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    fullName?: string | null;
+  };
 };
 
 type Class = {
@@ -161,6 +179,48 @@ export default function ClassDetails() {
     },
     enabled: selectedStudentId !== null && !!user?.isProf,
     retry: false,
+  });
+  
+  // Fetch topic requests
+  const { data: topicRequests, isLoading: topicRequestsLoading } = useQuery({
+    queryKey: ['/api/topic-requests'],
+    queryFn: async () => {
+      const res = await fetch('/api/topic-requests');
+      if (!res.ok) throw new Error('Failed to fetch topic requests');
+      return res.json() as Promise<TopicRequest[]>;
+    },
+    enabled: !!user?.isProf,
+    retry: false,
+  });
+  
+  // Mutation to resolve topic requests
+  const resolveTopicRequestMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      const res = await fetch(`/api/topic-requests/${requestId}/resolve`, {
+        method: 'PATCH',
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to resolve topic request');
+      }
+      
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/topic-requests'] });
+      toast({
+        title: "Request resolved",
+        description: "Topic request has been marked as resolved",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to resolve request",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   });
 
   // Generate CSV export of class data
@@ -350,6 +410,14 @@ export default function ClassDetails() {
         <TabsList className="mb-4">
           <TabsTrigger value="overview">Class Overview</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
+          <TabsTrigger value="requests">
+            Topic Requests
+            {topicRequests && topicRequests.filter(r => !r.resolved).length > 0 && (
+              <Badge className="ml-2" variant="default">
+                {topicRequests.filter(r => !r.resolved).length}
+              </Badge>
+            )}
+          </TabsTrigger>
         </TabsList>
         
         <TabsContent value="overview">
@@ -500,7 +568,7 @@ export default function ClassDetails() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
-                    <Backpack className="h-12 w-12 mb-4" />
+                    <BookOpen className="h-12 w-12 mb-4" />
                     <p>This student hasn't worked on any chemistry problems yet.</p>
                   </div>
                 )}
