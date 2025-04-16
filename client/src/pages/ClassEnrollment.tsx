@@ -587,13 +587,13 @@ export default function ClassEnrollment() {
                       </div>
                       <div className="space-y-2">
                         <label className="text-sm font-medium" htmlFor="description">
-                          Why you want to learn this topic
+                          What specifically do you need help on?
                         </label>
                         <Input 
                           id="description" 
                           value={newDescription}
                           onChange={(e) => setNewDescription(e.target.value)}
-                          placeholder="Explain why this topic would be helpful" 
+                          placeholder="Describe what you need help with specifically" 
                           className="h-10"
                           required
                         />
