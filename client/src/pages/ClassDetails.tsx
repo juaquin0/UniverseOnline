@@ -253,6 +253,22 @@ export default function ClassDetails() {
     const headers = ['Student ID', 'Name', 'Email', 'Struggle Topic', 'Question Count', 'Example Questions'];
     const rows: string[][] = [];
     
+    // First create topic stats from all students' questions
+    type TopicStat = {
+      topic: string;
+      count: number;
+      studentEntries: {
+        studentId: number;
+        studentName: string;
+        email: string;
+        questionCount: number;
+        questions: string;
+      }[];
+    };
+    
+    // Get all topics and count total questions across all students
+    const topicStats: Record<string, TopicStat> = {};
+    
     // Add data for each student
     students.forEach(student => {
       const studentName = student.fullName || `${student.firstName || ''} ${student.lastName || ''}` || student.username;
@@ -275,14 +291,23 @@ export default function ClassDetails() {
             .map(q => q.question.replace(/"/g, '""')) // Escape quotes for CSV
             .join(' | ');
           
-          rows.push([
-            student.id.toString(),
+          // Add to topic stats
+          if (!topicStats[topic]) {
+            topicStats[topic] = {
+              topic,
+              count: 0,
+              studentEntries: []
+            };
+          }
+          
+          topicStats[topic].count += topicQuestions.length;
+          topicStats[topic].studentEntries.push({
+            studentId: student.id,
             studentName,
-            student.email,
-            topic,
-            topicQuestions.length.toString(),
-            questionsText
-          ]);
+            email: student.email,
+            questionCount: topicQuestions.length,
+            questions: questionsText
+          });
         });
       } else {
         // Just add the student info without struggles if no data
@@ -295,6 +320,23 @@ export default function ClassDetails() {
           ''
         ]);
       }
+    });
+    
+    // Sort topics by total question count (highest first)
+    const sortedTopics = Object.values(topicStats).sort((a, b) => b.count - a.count);
+    
+    // Add the sorted entries to rows
+    sortedTopics.forEach(topicStat => {
+      topicStat.studentEntries.forEach(entry => {
+        rows.push([
+          entry.studentId.toString(),
+          entry.studentName,
+          entry.email,
+          topicStat.topic,
+          entry.questionCount.toString(),
+          entry.questions
+        ]);
+      });
     });
     
     // Create CSV content
@@ -316,7 +358,7 @@ export default function ClassDetails() {
     
     toast({
       title: "Export complete",
-      description: "Your class data has been exported to CSV with example questions",
+      description: "Your class data has been exported to CSV sorted by most frequent topics",
     });
   };
 
