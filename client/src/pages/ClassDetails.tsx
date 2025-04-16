@@ -248,26 +248,40 @@ export default function ClassDetails() {
 
   // Generate CSV export of class data
   const exportClassDataToCsv = () => {
-    if (!students || !classStruggles) return;
+    if (!students || !classStruggles || !allStudentQuestions) return;
     
-    const headers = ['Student ID', 'Name', 'Email', 'Struggle Topic', 'Question Count'];
+    const headers = ['Student ID', 'Name', 'Email', 'Struggle Topic', 'Question Count', 'Example Questions'];
     const rows: string[][] = [];
     
-    // Add data for each student and their struggles
+    // Add data for each student
     students.forEach(student => {
       const studentName = student.fullName || `${student.firstName || ''} ${student.lastName || ''}` || student.username;
       
-      // If we have specific student struggles data
-      const studentData = studentStruggles && selectedStudentId === student.id ? studentStruggles : [];
+      // Get this student's questions
+      const studentQs = allStudentQuestions.filter(q => q.userId === student.id);
       
-      if (studentData.length > 0) {
-        studentData.forEach(struggle => {
+      // Get unique topics for this student
+      const uniqueTopics = new Set<string>();
+      studentQs.forEach(q => {
+        if (q.topic) uniqueTopics.add(q.topic);
+      });
+      
+      if (uniqueTopics.size > 0) {
+        // For each topic the student has questions on
+        Array.from(uniqueTopics).forEach(topic => {
+          const topicQuestions = studentQs.filter(q => q.topic === topic);
+          const questionsText = topicQuestions
+            .slice(0, 2) // Limit to 2 questions per topic
+            .map(q => q.question.replace(/"/g, '""')) // Escape quotes for CSV
+            .join(' | ');
+          
           rows.push([
             student.id.toString(),
             studentName,
             student.email,
-            struggle.topic,
-            struggle.questionCount.toString()
+            topic,
+            topicQuestions.length.toString(),
+            questionsText
           ]);
         });
       } else {
@@ -277,7 +291,8 @@ export default function ClassDetails() {
           studentName,
           student.email,
           'No data',
-          '0'
+          '0',
+          ''
         ]);
       }
     });
@@ -301,7 +316,7 @@ export default function ClassDetails() {
     
     toast({
       title: "Export complete",
-      description: "Your class data has been exported to CSV",
+      description: "Your class data has been exported to CSV with example questions",
     });
   };
 
@@ -506,7 +521,10 @@ export default function ClassDetails() {
                                   )
                                   .slice(0, 3)
                                   .map(question => {
-                                    const studentName = students.find(s => s.id === question.userId)?.username || '';
+                                    const student = students.find(s => s.id === question.userId);
+                                    const studentName = student?.fullName || 
+                                      `${student?.firstName || ''} ${student?.lastName || ''}`.trim() || 
+                                      student?.username || '';
                                     
                                     return (
                                       <div key={question.id} className="text-sm bg-muted p-3 rounded-md">
