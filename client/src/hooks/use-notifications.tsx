@@ -81,23 +81,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       
       // Show a toast notification for the new request
       toast({
-        title: (
-          <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-primary" />
-            <span>New Topic Request</span>
-          </div>
-        ),
-        description: (
-          <div className="flex flex-col gap-1">
-            <p><strong>{studentName}</strong> needs help with <strong>{newestRequest.topic}</strong></p>
-            <Link 
-              to={`/class/${newestRequest.professorId}?tab=requests`} 
-              className="text-primary underline cursor-pointer text-sm"
-            >
-              View request
-            </Link>
-          </div>
-        ),
+        title: "New Topic Request",
+        description: `${studentName} needs help with "${newestRequest.topic}". Click the notification icon to view all requests.`,
         variant: "default",
         duration: 10000, // Show for 10 seconds
       });
