@@ -78,15 +78,18 @@ export default function ClassDetails() {
       return res.json() as Promise<Class>;
     },
     enabled: !isNaN(classId) && !!user?.isProf,
-    retry: false,
-    onSuccess: (data) => {
-      // Initialize edit form data with current values
+    retry: false
+  });
+  
+  // Update form data when class details are loaded
+  useEffect(() => {
+    if (classDetails) {
       setEditFormData({
-        name: data.name,
-        description: data.description || ''
+        name: classDetails.name,
+        description: classDetails.description || ''
       });
     }
-  });
+  }, [classDetails]);
   
   // Mutation to update class details
   const updateClassMutation = useMutation({
