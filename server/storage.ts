@@ -637,11 +637,40 @@ export class DatabaseStorage implements IStorage {
   }
   
   async getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]> {
-    // Now we can directly query by professorId since we added that field
-    return await db.select()
+    // Join with the users table to get student information
+    const result = await db.select({
+      id: topicRequests.id,
+      studentId: topicRequests.studentId,
+      professorId: topicRequests.professorId,
+      topic: topicRequests.topic,
+      description: topicRequests.description,
+      resolved: topicRequests.resolved,
+      createdAt: topicRequests.createdAt,
+      student: users
+    })
       .from(topicRequests)
+      .leftJoin(users, eq(topicRequests.studentId, users.id))
       .where(eq(topicRequests.professorId, professorId))
       .orderBy(desc(topicRequests.createdAt));
+    
+    // Transform the results to match the TopicRequest structure
+    return result.map(row => ({
+      id: row.id,
+      studentId: row.studentId,
+      professorId: row.professorId,
+      topic: row.topic,
+      description: row.description,
+      resolved: row.resolved,
+      createdAt: row.createdAt,
+      student: row.student ? {
+        id: row.student.id,
+        username: row.student.username,
+        email: row.student.email,
+        firstName: row.student.firstName,
+        lastName: row.student.lastName,
+        fullName: row.student.fullName
+      } : undefined
+    }));
   }
   
   async resolveTopicRequest(id: number): Promise<void> {
