@@ -451,14 +451,15 @@ export default function ClassDetails() {
                           className="border rounded-lg p-6"
                         >
                           <h3 className="font-semibold text-lg mb-4">{topic.topic}</h3>
-                          <div className="flex justify-between items-center text-sm text-gray-600">
+                          <div className="flex justify-between items-center text-sm text-gray-600 mb-2">
                             <div>
-                              50% of students
+                              {Math.round(topic.percentOfStudents)}% of students
                             </div>
                             <div>
                               {topic.count} question{topic.count !== 1 ? 's' : ''}
                             </div>
                           </div>
+                          <Progress value={topic.percentOfStudents} className="h-2" />
                         </div>
                     ))}
                   </div>
