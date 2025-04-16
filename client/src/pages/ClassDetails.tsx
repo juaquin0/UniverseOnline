@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
 import { Loader2, AlertTriangle, Users, FileBarChart, Pencil, Bell, CheckCircle, BookOpen, MessageCircle, ChevronDown, ChevronUp } from "lucide-react";
-import { useStudentQuestions, QuestionHistoryEntry } from "@/hooks/use-student-questions";
+import { useStudentQuestions, useAllStudentQuestions, QuestionHistoryEntry } from "@/hooks/use-student-questions";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -87,6 +87,7 @@ export default function ClassDetails() {
     description: ''
   });
   const [requestFilter, setRequestFilter] = useState<'all' | 'active' | 'resolved'>('all');
+  const [allStudentsQuestionsLoaded, setAllStudentsQuestionsLoaded] = useState(false);
   const classId = parseInt(id);
   
   // Get the tab from URL parameters if any
@@ -187,8 +188,21 @@ export default function ClassDetails() {
     retry: false,
   });
   
-  // Fetch student questions history for class
+  // Fetch student questions history for selected student
   const { data: studentQuestions, isLoading: studentQuestionsLoading } = useStudentQuestions(selectedStudentId);
+  
+  // Fetch questions for all students in the class (for overview tab)
+  const { data: allStudentQuestions, isLoading: allStudentQuestionsLoading } = useAllStudentQuestions(
+    classId, 
+    students?.map(s => s.id),
+    allStudentsQuestionsLoaded
+  );
+  
+  // Load student questions for all students when viewing the overview tab
+  useEffect(() => {
+    // Set the flag to load all student questions when viewing the overview tab
+    setAllStudentsQuestionsLoaded(true);
+  }, []);
   
   // Fetch topic requests
   const { data: topicRequests, isLoading: topicRequestsLoading } = useQuery({
@@ -463,7 +477,48 @@ export default function ClassDetails() {
                               {topic.count} question{topic.count !== 1 ? 's' : ''}
                             </div>
                           </div>
-                          <Progress value={topic.percentOfStudents} className="h-2" />
+                          <Progress value={topic.percentOfStudents} className="h-2 mb-4" />
+                          
+                          {/* Display example questions from all students for this topic */}
+                          <div className="mt-6">
+                            {students.some(student => {
+                              // This will check if we have any questions for this topic across all students
+                              const studentInfo = allStudentQuestions?.filter(q => 
+                                q.userId === student.id && 
+                                q.topic === topic.topic
+                              );
+                              return studentInfo && studentInfo.length > 0;
+                            }) ? (
+                              <div>
+                                <div className="flex items-center mb-3">
+                                  <MessageCircle className="h-4 w-4 mr-1 text-muted-foreground" />
+                                  <p className="text-sm font-medium">Example Questions</p>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  {students.flatMap(student => 
+                                    allStudentQuestions
+                                      ?.filter(q => 
+                                        q.userId === student.id && 
+                                        q.topic === topic.topic
+                                      )
+                                      .slice(0, 1) || []
+                                  )
+                                  .slice(0, 3)
+                                  .map(question => {
+                                    const studentName = students.find(s => s.id === question.userId)?.username || '';
+                                    
+                                    return (
+                                      <div key={question.id} className="text-sm bg-muted p-3 rounded-md">
+                                        <div className="text-xs text-muted-foreground mb-1">{studentName}</div>
+                                        {question.question}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
+                          </div>
                         </div>
                     ))}
                   </div>
