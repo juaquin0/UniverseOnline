@@ -477,7 +477,7 @@ export default function ClassDetails() {
                   <div className="grid gap-8 grid-cols-1 max-w-2xl mx-auto">
                     {classStruggles
                       .filter(topic => topic.percentOfStudents > 0)
-                      .sort((a, b) => b.percentOfStudents - a.percentOfStudents)
+                      .sort((a, b) => b.count - a.count) // Sort by number of questions, highest first
                       .map((topic) => (
                         <div 
                           key={topic.topic} 
