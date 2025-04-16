@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useQuestionHistory, QuestionHistoryItem } from "@/hooks/use-question-history";
 import QuestionResponseModal from "@/components/QuestionResponseModal";
+import Header from "@/components/Header";
 import { 
   LineChart, 
   Line, 
@@ -84,6 +85,9 @@ const MyProgress = () => {
 
   return (
     <main className="flex-grow flex flex-col">
+      {/* Include Header component to display the welcome message */}
+      <Header />
+      
       {/* Question response modal */}
       {selectedQuestion && (
         <QuestionResponseModal 
