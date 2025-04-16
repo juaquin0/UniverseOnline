@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from "@/hooks/use-auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import Header from "@/components/Header";
 
 import {
   Card,
@@ -209,465 +210,459 @@ export default function ClassEnrollment() {
   }
 
   return (
-    <div className="container max-w-4xl mx-auto py-10 px-4 sm:px-6">
-      <div className="mb-8">
-        <div className="flex items-center mb-4">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="mr-2" 
-            onClick={() => window.history.back()}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            Back
-          </Button>
+    <main className="flex-grow flex flex-col">
+      <Header />
+      
+      <div className="pt-2"></div>
+      
+      <div className="container max-w-4xl mx-auto py-10 px-4 sm:px-6">
+        <div className="mb-8">
+          <div className="flex items-center mb-4">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="mr-2" 
+              onClick={() => window.history.back()}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              Back
+            </Button>
+          </div>
+          <div className="text-center md:text-left">
+            <h1 className="text-3xl font-bold">Class Management</h1>
+            <p className="text-muted-foreground mt-2">Manage your chemistry classes and learning experience</p>
+          </div>
         </div>
-        <div className="text-center md:text-left">
-          <h1 className="text-3xl font-bold">Class Management</h1>
-          <p className="text-muted-foreground mt-2">Manage your chemistry classes and learning experience</p>
-        </div>
-      </div>
 
-      {user.isProf ? (
-        // Professor view
-        <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
-          <div className="bg-card rounded-lg border shadow-sm mb-6">
-            <TabsList className="w-full justify-start rounded-none border-b bg-card p-0">
-              <TabsTrigger value="created" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                Created Classes
-              </TabsTrigger>
-              <TabsTrigger value="create" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                Create New Class
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          
-          <TabsContent value="created" className="mt-0">
-            <div className="bg-card rounded-lg border shadow-sm p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold">Your Classes</h2>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="h-9"
-                  onClick={() => setActiveTab('create')}
-                >
+        {user.isProf ? (
+          // Professor view
+          <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
+            <div className="bg-card rounded-lg border shadow-sm mb-6">
+              <TabsList className="w-full justify-start rounded-none border-b bg-card p-0">
+                <TabsTrigger value="created" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  Created Classes
+                </TabsTrigger>
+                <TabsTrigger value="create" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                  Create Class
-                </Button>
-              </div>
-              
-              {isLoadingClasses ? (
-                <div className="flex justify-center my-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-              ) : classes && classes.length > 0 ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {classes.map(cls => (
-                    <Card key={cls.id} className="overflow-hidden bg-gradient-to-br from-card to-card/80 border">
-                      <CardHeader className="bg-primary/5 pb-3">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <CardTitle className="flex items-center">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                              {cls.name}
-                            </CardTitle>
-                            <CardDescription className="mt-1.5">
-                              Created on {new Date(cls.createdAt).toLocaleDateString('en-US', { 
-                                month: 'short', 
-                                day: 'numeric', 
-                                year: 'numeric' 
-                              })}
-                            </CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="pt-4">
-                        <div className="mb-3">
-                          <div className="text-sm font-medium text-muted-foreground mb-1">Class Code</div>
-                          <div className="flex items-center">
-                            <span className="text-lg font-mono font-bold tracking-wider text-primary">{cls.code}</span>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-7 w-7 ml-2 text-muted-foreground"
-                              onClick={() => {
-                                navigator.clipboard.writeText(cls.code);
-                                toast({
-                                  title: "Code copied!",
-                                  description: "Class code copied to clipboard",
-                                });
-                              }}
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            </Button>
-                          </div>
-                        </div>
-                        <div className="text-sm mt-3">
-                          <div className="font-medium text-muted-foreground mb-1">Description</div>
-                          <p className="line-clamp-2">{cls.description || "No description provided."}</p>
-                        </div>
-                      </CardContent>
-                      <CardFooter className="flex justify-end space-x-2 pt-0">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(cls.code);
-                            toast({
-                              title: "Code copied!",
-                              description: "Class code copied to clipboard",
-                            });
-                          }}
-                        >
-                          Copy Code
-                        </Button>
-                        <Button
-                          variant="default"
-                          size="sm"
-                          className="bg-primary text-white"
-                          onClick={() => {
-                            window.location.href = `/class/${cls.id}`;
-                          }}
-                        >
-                          <Users className="mr-2 h-4 w-4" />
-                          View Students
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-10 bg-muted/30 rounded-lg border-2 border-dashed my-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-muted-foreground"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                  <h3 className="text-lg font-medium mt-2">No Classes Yet</h3>
-                  <p className="text-muted-foreground mb-4 max-w-sm mx-auto">You haven't created any classes yet. Create your first class to invite students.</p>
-                  <Button onClick={() => setActiveTab('create')}>
+                  Create New Class
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            
+            <TabsContent value="created" className="mt-0">
+              <div className="bg-card rounded-lg border shadow-sm p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-semibold">Your Classes</h2>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-9"
+                    onClick={() => setActiveTab('create')}
+                  >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                    Create Your First Class
+                    Create Class
                   </Button>
                 </div>
-              )}
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="create" className="mt-0">
-            <Card className="shadow-sm">
-              <CardHeader className="bg-primary/5 pb-3">
-                <CardTitle className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                  Create a New Class
-                </CardTitle>
-                <CardDescription>
-                  Create a new class for your students to join. They will need the class code to enroll.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <form onSubmit={handleCreateClass} className="space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium" htmlFor="name">
-                      Class Name
-                    </label>
-                    <Input 
-                      id="name" 
-                      name="name" 
-                      placeholder="Introduction to Chemistry" 
-                      required 
-                      className="h-10"
-                    />
-                    <p className="text-xs text-muted-foreground">A clear, descriptive name for your class</p>
+                
+                {isLoadingClasses ? (
+                  <div className="flex justify-center my-8">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium" htmlFor="description">
-                      Description (Optional)
-                    </label>
-                    <Input 
-                      id="description" 
-                      name="description" 
-                      placeholder="A brief description of your class" 
-                      className="h-10"
-                    />
-                    <p className="text-xs text-muted-foreground">Help students understand what your class covers</p>
-                  </div>
-                  <div>
-                    <Button 
-                      type="submit" 
-                      className="w-full" 
-                      disabled={createClassMutation.isPending}
-                    >
-                      {createClassMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Creating...
-                        </>
-                      ) : (
-                        <>
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                          Create Class
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      ) : (
-        // Student view
-        <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
-          <div className="bg-card rounded-lg border shadow-sm mb-6">
-            <TabsList className="w-full justify-start rounded-none border-b bg-card p-0">
-              <TabsTrigger value="enrolled" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                My Classes
-              </TabsTrigger>
-              <TabsTrigger value="enroll" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
-                Enroll in Class
-              </TabsTrigger>
-              <TabsTrigger value="requests" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
-                Topic Requests
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          
-          <TabsContent value="enrolled" className="mt-0">
-            <div className="bg-card rounded-lg border shadow-sm p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold">Your Enrolled Classes</h2>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="h-9"
-                  onClick={() => setActiveTab('enroll')}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
-                  Enroll in Class
-                </Button>
-              </div>
-              
-              {isLoadingEnrollments ? (
-                <div className="flex justify-center my-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-              ) : enrollments && enrollments.length > 0 ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {enrollments.map(enrollment => (
-                    <Card key={enrollment.id} className="overflow-hidden bg-gradient-to-br from-card to-card/80 border">
-                      <CardHeader className="bg-primary/5 pb-3">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <CardTitle className="flex items-center">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                              {enrollment.class.name}
-                            </CardTitle>
-                            <CardDescription className="mt-1.5">
-                              Enrolled on {new Date(enrollment.createdAt).toLocaleDateString('en-US', { 
-                                month: 'short', 
-                                day: 'numeric', 
-                                year: 'numeric' 
-                              })}
-                            </CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="pt-4">
-                        <p className="text-sm line-clamp-2 min-h-[40px]">
-                          {enrollment.class.description || "No description provided."}
-                        </p>
-                      </CardContent>
-                      <CardFooter className="bg-muted/20 pt-3">
-                        <Button 
-                          variant="default" 
-                          size="sm" 
-                          className="w-full"
-                          onClick={() => {
-                            setNewTopic('');
-                            setNewDescription('');
-                            setActiveTab('requests');
-                          }}
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
-                          Request Topic Help
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-10 bg-muted/30 rounded-lg border-2 border-dashed my-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-muted-foreground"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                  <h3 className="text-lg font-medium mt-2">No Classes Yet</h3>
-                  <p className="text-muted-foreground mb-4 max-w-sm mx-auto">You are not enrolled in any classes yet. Enroll in a class to get started.</p>
-                  <Button onClick={() => setActiveTab('enroll')}>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
-                    Enroll in a Class
-                  </Button>
-                </div>
-              )}
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="enroll" className="mt-0">
-            <Card className="shadow-sm">
-              <CardHeader className="bg-primary/5 pb-3">
-                <CardTitle className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
-                  Enroll in a Class
-                </CardTitle>
-                <CardDescription>
-                  Enter the class code provided by your professor to enroll.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <form onSubmit={handleEnroll} className="space-y-5">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium" htmlFor="classCode">
-                      Class Code
-                    </label>
-                    <div className="relative">
-                      <Input 
-                        id="classCode" 
-                        value={classCode} 
-                        onChange={(e) => setClassCode(e.target.value.toUpperCase())}
-                        placeholder="Enter 6-digit code (e.g., ABC123)" 
-                        maxLength={6}
-                        className="font-mono text-lg tracking-wider pl-10 h-12 uppercase"
-                      />
-                      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M17 3H7a2 2 0 0 0-2 2v3h14V5a2 2 0 0 0-2-2Z"/><path d="M12 12v5"/><path d="m9 14 3-3 3 3"/></svg>
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Ask your professor for the 6-character class code</p>
-                  </div>
-                  <div>
-                    <Button 
-                      type="submit" 
-                      className="w-full" 
-                      disabled={enrollMutation.isPending}
-                    >
-                      {enrollMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Enrolling...
-                        </>
-                      ) : (
-                        <>
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
-                          Enroll Now
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
-          <TabsContent value="requests" className="mt-0">
-            <Card className="shadow-sm">
-              <CardHeader className="bg-primary/5 pb-3">
-                <CardTitle className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
-                  Request Topic Help
-                </CardTitle>
-                <CardDescription>
-                  Submit a request to your professor for help with specific chemistry topics.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6">
-                {enrollments && enrollments.length > 0 ? (
-                  <div className="space-y-6">
-                    {enrollments.map(enrollment => (
-                      <div key={enrollment.id} className="space-y-4 border-t pt-6 first:border-t-0 first:pt-0">
-                        <div className="bg-muted/30 p-3 rounded-md border flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-3 text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                          <h3 className="font-medium">{enrollment.class.name}</h3>
-                        </div>
-                        
-                        <form 
-                          onSubmit={(e) => handleTopicRequest(e, enrollment.class.professorId)}
-                          className="space-y-4"
-                        >
-                          <div className="space-y-2">
-                            <label className="text-sm font-medium" htmlFor={`topic-${enrollment.id}`}>
-                              Topic You Need Help With
-                            </label>
-                            <div className="relative">
-                              <Input 
-                                id={`topic-${enrollment.id}`}
-                                value={newTopic}
-                                onChange={(e) => setNewTopic(e.target.value)}
-                                placeholder="e.g., Organic Chemistry, Acids and Bases" 
-                                className="pl-10"
-                              />
-                              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
-                              </div>
+                ) : classes && classes.length > 0 ? (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {classes.map(cls => (
+                      <Card key={cls.id} className="overflow-hidden bg-gradient-to-br from-card to-card/80 border">
+                        <CardHeader className="bg-primary/5 pb-3">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <CardTitle className="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                {cls.name}
+                              </CardTitle>
+                              <CardDescription className="mt-1.5">
+                                Created on {new Date(cls.createdAt).toLocaleDateString('en-US', { 
+                                  month: 'short', 
+                                  day: 'numeric', 
+                                  year: 'numeric' 
+                                })}
+                              </CardDescription>
                             </div>
-                            <p className="text-xs text-muted-foreground">Specify the chemistry topic you're struggling with</p>
                           </div>
-                          
-                          <div className="space-y-2">
-                            <label className="text-sm font-medium" htmlFor={`description-${enrollment.id}`}>
-                              Describe Your Difficulty
-                            </label>
-                            <div className="relative">
-                              <Input 
-                                id={`description-${enrollment.id}`}
-                                value={newDescription}
-                                onChange={(e) => setNewDescription(e.target.value)}
-                                placeholder="Describe what you're struggling with" 
-                                className="pl-10"
-                              />
-                              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
-                              </div>
+                        </CardHeader>
+                        <CardContent className="pt-4">
+                          <div className="mb-3">
+                            <div className="text-sm font-medium text-muted-foreground mb-1">Class Code</div>
+                            <div className="flex items-center">
+                              <span className="text-lg font-mono font-bold tracking-wider text-primary">{cls.code}</span>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-7 w-7 ml-2 text-muted-foreground"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(cls.code);
+                                  toast({
+                                    title: "Code copied!",
+                                    description: "Class code copied to clipboard",
+                                  });
+                                }}
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                              </Button>
                             </div>
-                            <p className="text-xs text-muted-foreground">Be specific about what concepts are challenging for you</p>
                           </div>
-                          
-                          <Button 
-                            type="submit" 
-                            className="w-full" 
-                            disabled={createTopicRequestMutation.isPending || !newTopic || !newDescription}
+                          <div className="text-sm mt-3">
+                            <div className="font-medium text-muted-foreground mb-1">Description</div>
+                            <p className="line-clamp-2">{cls.description || "No description provided."}</p>
+                          </div>
+                        </CardContent>
+                        <CardFooter className="flex justify-end space-x-2 pt-0">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              navigator.clipboard.writeText(cls.code);
+                              toast({
+                                title: "Code copied!",
+                                description: "Class code copied to clipboard",
+                              });
+                            }}
                           >
-                            {createTopicRequestMutation.isPending ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Submitting...
-                              </>
-                            ) : (
-                              <>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                                Submit Request
-                              </>
-                            )}
+                            Copy Code
                           </Button>
-                        </form>
-                      </div>
+                          <Button
+                            variant="default"
+                            size="sm"
+                            className="bg-primary text-white"
+                            onClick={() => {
+                              window.location.href = `/class/${cls.id}`;
+                            }}
+                          >
+                            <Users className="mr-2 h-4 w-4" />
+                            View Students
+                          </Button>
+                        </CardFooter>
+                      </Card>
                     ))}
                   </div>
                 ) : (
                   <div className="text-center py-10 bg-muted/30 rounded-lg border-2 border-dashed my-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-muted-foreground"><path d="M5.1 17A8 8 0 1 1 18.9 7"/><path d="M12.4 3.1a8 8 0 0 1 8.5 8.5"/><path d="M22 22 16.7 16.7"/><path d="M9 17H1V1h16v8"/></svg>
-                    <h3 className="text-lg font-medium mt-2">No Classes to Request Help</h3>
-                    <p className="text-muted-foreground mb-4 max-w-sm mx-auto">You need to be enrolled in a class to submit topic requests.</p>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-muted-foreground"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    <h3 className="text-lg font-medium mt-2">No Classes Yet</h3>
+                    <p className="text-muted-foreground mb-4 max-w-sm mx-auto">You haven't created any classes yet. Create your first class to invite students.</p>
+                    <Button onClick={() => setActiveTab('create')}>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                      Create Your First Class
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="create" className="mt-0">
+              <Card className="shadow-sm">
+                <CardHeader className="bg-primary/5 pb-3">
+                  <CardTitle className="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                    Create a New Class
+                  </CardTitle>
+                  <CardDescription>
+                    Create a new class for your students to join. They will need the class code to enroll.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <form onSubmit={handleCreateClass} className="space-y-5">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium" htmlFor="name">
+                        Class Name
+                      </label>
+                      <Input 
+                        id="name" 
+                        name="name" 
+                        placeholder="Introduction to Chemistry" 
+                        required 
+                        className="h-10"
+                      />
+                      <p className="text-xs text-muted-foreground">A clear, descriptive name for your class</p>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium" htmlFor="description">
+                        Description (Optional)
+                      </label>
+                      <Input 
+                        id="description" 
+                        name="description" 
+                        placeholder="A brief description of your class" 
+                        className="h-10"
+                      />
+                      <p className="text-xs text-muted-foreground">Help students understand what your class covers</p>
+                    </div>
+                    <div>
+                      <Button 
+                        type="submit" 
+                        className="w-full" 
+                        disabled={createClassMutation.isPending}
+                      >
+                        {createClassMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Creating...
+                          </>
+                        ) : (
+                          <>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            Create Class
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        ) : (
+          // Student view
+          <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
+            <div className="bg-card rounded-lg border shadow-sm mb-6">
+              <TabsList className="w-full justify-start rounded-none border-b bg-card p-0">
+                <TabsTrigger value="enrolled" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  My Classes
+                </TabsTrigger>
+                <TabsTrigger value="enroll" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+                  Enroll in Class
+                </TabsTrigger>
+                <TabsTrigger value="requests" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary px-4 py-3 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
+                  Topic Requests
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            
+            <TabsContent value="enrolled" className="mt-0">
+              <div className="bg-card rounded-lg border shadow-sm p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-semibold">Your Enrolled Classes</h2>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="h-9"
+                    onClick={() => setActiveTab('enroll')}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+                    Enroll in Class
+                  </Button>
+                </div>
+                
+                {isLoadingEnrollments ? (
+                  <div className="flex justify-center my-8">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : enrollments && enrollments.length > 0 ? (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {enrollments.map(enrollment => (
+                      <Card key={enrollment.id} className="overflow-hidden bg-gradient-to-br from-card to-card/80 border">
+                        <CardHeader className="bg-primary/5 pb-3">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <CardTitle className="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                {enrollment.class.name}
+                              </CardTitle>
+                              <CardDescription className="mt-1.5">
+                                Enrolled on {new Date(enrollment.createdAt).toLocaleDateString('en-US', { 
+                                  month: 'short', 
+                                  day: 'numeric', 
+                                  year: 'numeric' 
+                                })}
+                              </CardDescription>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="pt-4">
+                          <div className="text-sm">
+                            <div className="font-medium text-muted-foreground mb-1">Description</div>
+                            <p className="line-clamp-2">{enrollment.class.description || "No description provided."}</p>
+                          </div>
+                        </CardContent>
+                        <CardFooter className="flex justify-end space-x-2 pt-0">
+                          <Button
+                            variant="default"
+                            size="sm"
+                            className="bg-primary text-white"
+                            onClick={() => setActiveTab('requests')}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
+                            Request Topic
+                          </Button>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-10 bg-muted/30 rounded-lg border-2 border-dashed my-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-muted-foreground"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    <h3 className="text-lg font-medium mt-2">No Classes Yet</h3>
+                    <p className="text-muted-foreground mb-4 max-w-sm mx-auto">You're not enrolled in any classes yet. Use a class code to join a class.</p>
                     <Button onClick={() => setActiveTab('enroll')}>
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
                       Enroll in a Class
                     </Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      )}
-    </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="enroll" className="mt-0">
+              <Card className="shadow-sm">
+                <CardHeader className="bg-primary/5 pb-3">
+                  <CardTitle className="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+                    Enroll in a Class
+                  </CardTitle>
+                  <CardDescription>
+                    Enter a class code to join a chemistry class. You'll get the code from your professor.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <form onSubmit={handleEnroll} className="space-y-5">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium" htmlFor="classCode">
+                        Class Code
+                      </label>
+                      <Input 
+                        id="classCode" 
+                        value={classCode}
+                        onChange={(e) => setClassCode(e.target.value)}
+                        placeholder="Enter class code (e.g., AB123C)" 
+                        className="h-10 font-mono uppercase"
+                        maxLength={6}
+                        required
+                      />
+                      <p className="text-xs text-muted-foreground">Enter the 6-character code provided by your professor</p>
+                    </div>
+                    <div>
+                      <Button 
+                        type="submit" 
+                        className="w-full" 
+                        disabled={enrollMutation.isPending || !classCode}
+                      >
+                        {enrollMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Enrolling...
+                          </>
+                        ) : (
+                          <>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            Enroll in Class
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="requests" className="mt-0">
+              <Card className="shadow-sm">
+                <CardHeader className="bg-primary/5 pb-3">
+                  <CardTitle className="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 text-primary"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
+                    Request a Topic
+                  </CardTitle>
+                  <CardDescription>
+                    Request your professor to cover a specific chemistry topic in class.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  {enrollments && enrollments.length > 0 ? (
+                    <form 
+                      onSubmit={(e) => handleTopicRequest(e, enrollments[0].class.professorId)} 
+                      className="space-y-5"
+                    >
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium" htmlFor="class">
+                          Class
+                        </label>
+                        <select 
+                          id="class" 
+                          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                          required
+                        >
+                          {enrollments.map(enrollment => (
+                            <option key={enrollment.id} value={enrollment.classId}>
+                              {enrollment.class.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium" htmlFor="topic">
+                          Topic Name
+                        </label>
+                        <Input 
+                          id="topic" 
+                          value={newTopic}
+                          onChange={(e) => setNewTopic(e.target.value)}
+                          placeholder="e.g., Organic Chemistry Reactions" 
+                          className="h-10"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium" htmlFor="description">
+                          Why you want to learn this topic
+                        </label>
+                        <Input 
+                          id="description" 
+                          value={newDescription}
+                          onChange={(e) => setNewDescription(e.target.value)}
+                          placeholder="Explain why this topic would be helpful" 
+                          className="h-10"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Button 
+                          type="submit" 
+                          className="w-full" 
+                          disabled={createTopicRequestMutation.isPending || !newTopic || !newDescription}
+                        >
+                          {createTopicRequestMutation.isPending ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Sending Request...
+                            </>
+                          ) : (
+                            <>
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                              Submit Request
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="text-center py-8">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4 text-muted-foreground"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                      <h3 className="text-lg font-medium mt-2">No Classes Yet</h3>
+                      <p className="text-muted-foreground mb-4 max-w-sm mx-auto">You need to be enrolled in a class before you can request topics.</p>
+                      <Button onClick={() => setActiveTab('enroll')}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+                        Enroll in a Class
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        )}
+      </div>
+    </main>
   );
 }
