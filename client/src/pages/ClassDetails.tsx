@@ -250,93 +250,94 @@ export default function ClassDetails() {
   const exportClassDataToCsv = () => {
     if (!students || !classStruggles || !allStudentQuestions) return;
     
-    const headers = ['Student ID', 'Name', 'Email', 'Struggle Topic', 'Question Count', 'Example Questions'];
+    const headers = ['Struggle Topic', 'Question Count', 'Student Names', 'Example Questions'];
     const rows: string[][] = [];
     
     // First create topic stats from all students' questions
     type TopicStat = {
       topic: string;
       count: number;
-      studentEntries: {
-        studentId: number;
-        studentName: string;
-        email: string;
-        questionCount: number;
-        questions: string;
-      }[];
+      studentIds: number[];
+      studentNames: string[];
+      allQuestions: string[];
     };
     
     // Get all topics and count total questions across all students
     const topicStats: Record<string, TopicStat> = {};
     
-    // Add data for each student
-    students.forEach(student => {
-      const studentName = student.fullName || `${student.firstName || ''} ${student.lastName || ''}` || student.username;
+    // Process all questions to group by topic
+    allStudentQuestions.forEach(question => {
+      if (!question.topic) return;
       
-      // Get this student's questions
-      const studentQs = allStudentQuestions.filter(q => q.userId === student.id);
+      const topic = question.topic;
+      const student = students.find(s => s.id === question.userId);
       
-      // Get unique topics for this student
-      const uniqueTopics = new Set<string>();
-      studentQs.forEach(q => {
-        if (q.topic) uniqueTopics.add(q.topic);
-      });
+      if (!student) return;
       
-      if (uniqueTopics.size > 0) {
-        // For each topic the student has questions on
-        Array.from(uniqueTopics).forEach(topic => {
-          const topicQuestions = studentQs.filter(q => q.topic === topic);
-          const questionsText = topicQuestions
-            .slice(0, 2) // Limit to 2 questions per topic
-            .map(q => q.question.replace(/"/g, '""')) // Escape quotes for CSV
-            .join(' | ');
-          
-          // Add to topic stats
-          if (!topicStats[topic]) {
-            topicStats[topic] = {
-              topic,
-              count: 0,
-              studentEntries: []
-            };
-          }
-          
-          topicStats[topic].count += topicQuestions.length;
-          topicStats[topic].studentEntries.push({
-            studentId: student.id,
-            studentName,
-            email: student.email,
-            questionCount: topicQuestions.length,
-            questions: questionsText
-          });
-        });
-      } else {
-        // Just add the student info without struggles if no data
-        rows.push([
-          student.id.toString(),
-          studentName,
-          student.email,
-          'No data',
-          '0',
-          ''
-        ]);
+      const studentName = student.fullName || 
+        `${student.firstName || ''} ${student.lastName || ''}`.trim() || 
+        student.username;
+      
+      // Initialize the topic stat if it doesn't exist
+      if (!topicStats[topic]) {
+        topicStats[topic] = {
+          topic,
+          count: 0,
+          studentIds: [],
+          studentNames: [],
+          allQuestions: []
+        };
       }
+      
+      // Add the question and student info
+      topicStats[topic].count++;
+      
+      // Only add student if they aren't already included
+      if (!topicStats[topic].studentIds.includes(student.id)) {
+        topicStats[topic].studentIds.push(student.id);
+        topicStats[topic].studentNames.push(studentName);
+      }
+      
+      // Add the question text
+      topicStats[topic].allQuestions.push(question.question.replace(/"/g, '""')); // Escape quotes for CSV
     });
+    
+    // Add students with no data
+    const studentsWithQuestions = new Set<number>();
+    Object.values(topicStats).forEach(stat => {
+      stat.studentIds.forEach(id => studentsWithQuestions.add(id));
+    });
+    
+    const studentsWithoutQuestions = students.filter(s => !studentsWithQuestions.has(s.id));
     
     // Sort topics by total question count (highest first)
     const sortedTopics = Object.values(topicStats).sort((a, b) => b.count - a.count);
     
-    // Add the sorted entries to rows
+    // Add the sorted topic entries to rows
     sortedTopics.forEach(topicStat => {
-      topicStat.studentEntries.forEach(entry => {
-        rows.push([
-          entry.studentId.toString(),
-          entry.studentName,
-          entry.email,
-          topicStat.topic,
-          entry.questionCount.toString(),
-          entry.questions
-        ]);
-      });
+      // Get up to 3 example questions
+      const exampleQuestions = topicStat.allQuestions.slice(0, 3).join(' | ');
+      
+      rows.push([
+        topicStat.topic,
+        topicStat.count.toString(),
+        topicStat.studentNames.join(', '),
+        exampleQuestions
+      ]);
+    });
+    
+    // Add entries for students with no data
+    studentsWithoutQuestions.forEach(student => {
+      const studentName = student.fullName || 
+        `${student.firstName || ''} ${student.lastName || ''}`.trim() || 
+        student.username;
+      
+      rows.push([
+        'No data',
+        '0',
+        studentName,
+        ''
+      ]);
     });
     
     // Create CSV content
@@ -358,7 +359,7 @@ export default function ClassDetails() {
     
     toast({
       title: "Export complete",
-      description: "Your class data has been exported to CSV sorted by most frequent topics",
+      description: "Your class data has been exported to CSV with topics combined by question count",
     });
   };
 
