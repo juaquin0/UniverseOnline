@@ -246,16 +246,16 @@ export default function ClassDetails() {
                         <div 
                           key={topic.topic} 
                           className={`border p-5 rounded-lg shadow-sm ${
-                            topic.percentOfStudents >= 50 ? 'border-orange-300 bg-orange-50' : 'border-muted'
+                            topic.count >= 3 ? 'border-orange-300 bg-orange-50' : 'border-muted'
                           }`}
                         >
                           <h3 className="font-semibold text-lg text-center mb-3">{topic.topic}</h3>
                           <div className="flex justify-between items-center">
                             <p className="text-sm text-muted-foreground">
-                              {topic.count} questions asked
+                              {Math.round(topic.percentOfStudents * 100)}% of students
                             </p>
-                            <Badge variant={topic.percentOfStudents >= 50 ? "default" : "outline"}>
-                              {topic.percentOfStudents.toFixed(0)}% of students
+                            <Badge variant={topic.count >= 3 ? "default" : "outline"}>
+                              {topic.count} question{topic.count !== 1 ? 's' : ''}
                             </Badge>
                           </div>
                         </div>
@@ -349,26 +349,21 @@ export default function ClassDetails() {
                     
                     {/* Struggle Topics */}
                     <div className="space-y-4">
-                      <h3 className="font-semibold text-center">Topic Performance</h3>
+                      <h3 className="font-semibold">Topic Performance</h3>
                       
-                      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto">
+                      <div className="grid gap-4 grid-cols-1 max-w-4xl mx-auto">
                         {studentStruggles
                           .sort((a, b) => b.questionCount - a.questionCount)
                           .map((struggle) => {
                             return (
                               <div 
                                 key={struggle.topic} 
-                                className={`border rounded-lg p-5 shadow-sm ${
-                                  struggle.questionCount >= 5 ? 'border-orange-300 bg-orange-50' : 'border-muted'
-                                }`}
+                                className="border rounded-lg p-5 shadow-sm"
                               >
-                                <h4 className="font-medium text-lg text-center mb-3">{struggle.topic}</h4>
+                                <h4 className="font-medium text-lg mb-3">{struggle.topic}</h4>
                                 <div className="flex justify-between items-center">
-                                  <p className="text-sm text-muted-foreground">
-                                    Questions asked
-                                  </p>
-                                  <Badge variant={struggle.questionCount >= 5 ? "default" : "outline"} className="text-base px-3 py-1">
-                                    {struggle.questionCount}
+                                  <Badge variant="outline" className="text-base px-3 py-1">
+                                    {struggle.questionCount} question{struggle.questionCount !== 1 ? 's' : ''}
                                   </Badge>
                                 </div>
                               </div>
