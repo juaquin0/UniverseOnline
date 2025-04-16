@@ -206,19 +206,7 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
             )}
           </DropdownMenuItem>
           
-          {user.isProf && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/professor-dashboard" className="flex w-full cursor-pointer items-center py-2">
-                    <span className="bg-blue-100 p-1 rounded mr-2">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600"><path d="M18 8a4 4 0 0 0-8 0"></path><path d="M10 18a4 4 0 0 0 8 0"></path><circle cx="10" cy="8" r="4"></circle><circle cx="18" cy="18" r="4"></circle></svg>
-                    </span>
-                    <span>Professor Dashboard</span>
-                </Link>
-              </DropdownMenuItem>
-            </>
-          )}
+          {/* Professor dashboard removed */}
         </DropdownMenuContent>
       </DropdownMenu>
       <span className="ml-2 text-sm font-medium text-neutral-700 hidden md:block">

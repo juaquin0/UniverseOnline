@@ -8,7 +8,6 @@ import AskQuestion from "@/pages/AskQuestion";
 import AskQuestionAI from "@/pages/AskQuestionAI";
 import BrowseQuestions from "@/pages/BrowseQuestions";
 import MyProgress from "@/pages/MyProgress";
-import ProfessorDashboard from "@/pages/ProfessorDashboard";
 import ClassEnrollment from "@/pages/ClassEnrollment";
 import ClassDetails from "@/pages/ClassDetails";
 import ChemistryQuiz from "@/pages/ChemistryQuiz";
@@ -29,11 +28,6 @@ function Router() {
       <Route path="/" component={AskQuestionAI} />
       <Route path="/ai-help" component={AskQuestionAI} />
       <ProtectedRoute path="/progress" component={MyProgress} />
-      <ProtectedRoute 
-        path="/professor-dashboard" 
-        component={ProfessorDashboard} 
-        professorRequired={true}
-      />
       <ProtectedRoute path="/class-enrollment" component={ClassEnrollment} />
       <ProtectedRoute 
         path="/class/:id" 
@@ -58,7 +52,6 @@ function OriginalAppLayout() {
         <Route path="/original-app/ask" component={AskQuestion} />
         <Route path="/original-app/browse" component={BrowseQuestions} />
         <Route path="/original-app/progress" component={MyProgress} />
-        <Route path="/original-app/professor" component={ProfessorDashboard} />
         <Route path="/original-app/quiz" component={ChemistryQuiz} />
         <Route component={NotFound} />
       </Switch>
