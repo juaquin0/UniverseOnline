@@ -24,6 +24,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(userId: number, userData: Partial<Omit<User, 'id' | 'createdAt' | 'password'>>): Promise<User | undefined>;
   
   // Session operations
   createSession(userId: number): Promise<Session>;
@@ -705,6 +706,38 @@ export class DatabaseStorage implements IStorage {
       .update(topicRequests)
       .set({ resolved: true })
       .where(eq(topicRequests.id, id));
+  }
+  
+  async updateUser(userId: number, userData: Partial<Omit<User, 'id' | 'createdAt' | 'password'>>): Promise<User | undefined> {
+    try {
+      // Create updated user data, including calculated fullName
+      const updateData: any = { ...userData };
+      
+      // Update fullName when firstName or lastName are updated
+      if (userData.firstName !== undefined || userData.lastName !== undefined) {
+        // Get current user to combine with new data
+        const currentUser = await this.getUser(userId);
+        if (!currentUser) return undefined;
+        
+        const firstName = userData.firstName !== undefined ? userData.firstName : currentUser.firstName;
+        const lastName = userData.lastName !== undefined ? userData.lastName : currentUser.lastName;
+        
+        // Build fullName from firstName and lastName
+        updateData.fullName = `${firstName || ''} ${lastName || ''}`.trim() || null;
+      }
+      
+      // Update the user
+      const [updatedUser] = await db
+        .update(users)
+        .set(updateData)
+        .where(eq(users.id, userId))
+        .returning();
+      
+      return updatedUser;
+    } catch (error) {
+      console.error("Error updating user:", error);
+      return undefined;
+    }
   }
 }
 

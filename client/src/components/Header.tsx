@@ -12,7 +12,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Loader2, LogOut, User } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Loader2, LogOut, User, Settings, UserCircle } from "lucide-react";
+import { ProfileEditDialog } from "./profile-edit-dialog";
 
 const Header = () => {
   const [location] = useLocation();
@@ -108,6 +110,9 @@ interface UserMenuProps {
 }
 
 function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
+  // State for profile edit dialog
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  
   // Get initials from first and last name if available, otherwise use username
   const getInitials = () => {
     // First priority: Use firstName and lastName
@@ -141,6 +146,12 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
   
   return (
     <div className="flex items-center">
+      {/* Profile Edit Dialog */}
+      <ProfileEditDialog 
+        open={profileDialogOpen} 
+        onOpenChange={setProfileDialogOpen} 
+      />
+      
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-10 w-10 rounded-full border-2 border-primary hover:border-primary/80">
@@ -168,8 +179,21 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
               </div>
             </div>
           </DropdownMenuLabel>
-          {/* Removed navigation items from dropdown since they're available in the header */}
-          {/* Only show account-specific actions here */}
+          
+          <DropdownMenuSeparator />
+          
+          {/* Edit Profile option */}
+          <DropdownMenuItem
+            className="cursor-pointer py-2"
+            onClick={() => setProfileDialogOpen(true)}
+          >
+            <span className="bg-blue-100 p-1 rounded mr-2">
+              <UserCircle className="h-4 w-4 text-blue-600" />
+            </span>
+            <span>Edit Profile</span>
+          </DropdownMenuItem>
+          
+          {/* Logout option */}
           <DropdownMenuItem
             className="cursor-pointer py-2"
             onClick={onLogout}
@@ -191,8 +215,6 @@ function UserMenu({ user, onLogout, isLoggingOut }: UserMenuProps) {
               </>
             )}
           </DropdownMenuItem>
-          
-          {/* Professor dashboard removed */}
         </DropdownMenuContent>
       </DropdownMenu>
       <span className="ml-2 text-sm font-medium text-neutral-700 hidden md:block">
