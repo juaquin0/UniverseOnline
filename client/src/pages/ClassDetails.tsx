@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Loader2, AlertTriangle, Users, FileBarChart, Pencil, Bell, CheckCircle, BookOpen } from "lucide-react";
+import { Loader2, AlertTriangle, Users, FileBarChart, Pencil, Bell, CheckCircle, BookOpen, MessageCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";

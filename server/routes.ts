@@ -516,6 +516,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  apiRouter.get('/analytics/student/:studentId/questions', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      if (isNaN(studentId)) {
+        return res.status(400).json({ message: "Invalid student ID" });
+      }
+      
+      // Verify this student is enrolled in one of the professor's classes
+      const professorId = (req.user as any).id;
+      const studentIsInProfessorClass = await storage.isStudentInProfessorClass(studentId, professorId);
+      
+      if (!studentIsInProfessorClass) {
+        return res.status(403).json({ message: "Not authorized to access this student's data" });
+      }
+      
+      // Get the student's question history
+      const questions = await storage.getQuestionHistoryByUserId(studentId, 100);
+      res.json(questions);
+    } catch (error) {
+      console.error('Error fetching student questions:', error);
+      res.status(500).json({ message: "Failed to fetch student questions" });
+    }
+  });
+  
   apiRouter.get('/analytics/popular-questions', async (req: Request, res: Response) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
