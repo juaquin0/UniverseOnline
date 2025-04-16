@@ -118,18 +118,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } = req.body;
       
       // Basic validation
-      if (!username || !email || !password) {
-        return res.status(400).json({ message: "Username, email, and password are required" });
+      if (!email || !password || !firstName || !lastName) {
+        return res.status(400).json({ message: "Email, password, first name, and last name are required" });
       }
       
       if (password !== confirmPassword) {
         return res.status(400).json({ message: "Passwords don't match" });
       }
       
+      // Generate username if not provided
+      let generatedUsername = username || 
+        (email.split('@')[0].toLowerCase() + Math.floor(Math.random() * 1000));
+      
       // Check if user exists
-      const existingUsername = await storage.getUserByUsername(username);
+      const existingUsername = await storage.getUserByUsername(generatedUsername);
       if (existingUsername) {
-        return res.status(409).json({ message: "Username already exists" });
+        // If generated username exists, create a more unique one
+        generatedUsername = email.split('@')[0].toLowerCase() + Math.floor(Math.random() * 10000);
       }
       
       const existingEmail = await storage.getUserByEmail(email);
@@ -141,14 +146,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hashedPassword = await hashPassword(password);
       
       // Build fullName from firstName and lastName for backward compatibility
-      const fullName = `${firstName || ''} ${lastName || ''}`.trim() || null;
+      const fullName = `${firstName} ${lastName}`.trim();
 
       const user = await storage.createUser({
-        username,
+        username: generatedUsername,
         email,
         password: hashedPassword,
-        firstName: firstName || null,
-        lastName: lastName || null,
+        firstName: firstName,
+        lastName: lastName,
         fullName, // Keep for backward compatibility
         isProf: isProf || false
       });
