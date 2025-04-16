@@ -241,17 +241,8 @@ export default function ClassEnrollment() {
             
             <TabsContent value="created" className="mt-0">
               <div className="bg-card rounded-lg border shadow-sm p-6">
-                <div className="flex items-center justify-between mb-6">
+                <div className="mb-6">
                   <h2 className="text-xl font-semibold">Your Classes</h2>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="h-9"
-                    onClick={() => setActiveTab('create')}
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-                    Create Class
-                  </Button>
                 </div>
                 
                 {isLoadingClasses ? (
