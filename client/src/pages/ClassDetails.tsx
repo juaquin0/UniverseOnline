@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Loader2, AlertTriangle, Users, Backpack, FileBarChart } from "lucide-react";
+import { Loader2, AlertTriangle, Users, Backpack, FileBarChart, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,18 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 type Student = {
   id: number;
@@ -48,7 +60,13 @@ export default function ClassDetails() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editFormData, setEditFormData] = useState({
+    name: '',
+    description: ''
+  });
   const classId = parseInt(id);
 
   // Fetch class details
@@ -61,6 +79,49 @@ export default function ClassDetails() {
     },
     enabled: !isNaN(classId) && !!user?.isProf,
     retry: false,
+    onSuccess: (data) => {
+      // Initialize edit form data with current values
+      setEditFormData({
+        name: data.name,
+        description: data.description || ''
+      });
+    }
+  });
+  
+  // Mutation to update class details
+  const updateClassMutation = useMutation({
+    mutationFn: async (data: { name: string; description: string }) => {
+      const res = await fetch(`/api/classes/${classId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to update class');
+      }
+      
+      return res.json() as Promise<Class>;
+    },
+    onSuccess: () => {
+      // Invalidate the class query to refetch the updated data
+      queryClient.invalidateQueries({ queryKey: ['/api/classes', classId] });
+      setIsEditDialogOpen(false);
+      toast({
+        title: "Class updated",
+        description: "Class details have been successfully updated",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   });
 
   // Fetch enrolled students
@@ -198,23 +259,89 @@ export default function ClassDetails() {
       </div>
       
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{classDetails.name}</h1>
+        <div className="relative">
+          <div className="flex items-center">
+            <h1 className="text-3xl font-bold tracking-tight">{classDetails.name}</h1>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="ml-2" 
+              onClick={() => setIsEditDialogOpen(true)}
+            >
+              <Pencil className="h-4 w-4" />
+              <span className="sr-only">Edit Class</span>
+            </Button>
+          </div>
           <p className="text-muted-foreground mt-1">{classDetails.description}</p>
           <div className="flex items-center mt-2 text-sm">
             <Badge variant="outline" className="mr-2">Class Code: {classDetails.code}</Badge>
             <Badge variant="outline">{students.length} Student{students.length !== 1 ? 's' : ''}</Badge>
           </div>
         </div>
-        <Button 
-          onClick={exportClassDataToCsv}
-          className="mt-4 md:mt-0"
-          variant="outline"
-        >
-          <FileBarChart className="h-4 w-4 mr-2" />
-          Export Data
-        </Button>
+        <div className="flex items-center mt-4 md:mt-0">
+          <Button 
+            onClick={exportClassDataToCsv}
+            variant="outline"
+          >
+            <FileBarChart className="h-4 w-4 mr-2" />
+            Export Data
+          </Button>
+        </div>
       </div>
+      
+      {/* Edit Class Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Edit Class</DialogTitle>
+            <DialogDescription>
+              Update the name and description of your class.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            updateClassMutation.mutate(editFormData);
+          }}>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="name">Class Name</Label>
+                <Input
+                  id="name"
+                  value={editFormData.name}
+                  onChange={(e) => setEditFormData({...editFormData, name: e.target.value})}
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={editFormData.description}
+                  onChange={(e) => setEditFormData({...editFormData, description: e.target.value})}
+                  rows={3}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setIsEditDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateClassMutation.isPending}>
+                {updateClassMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : 'Save Changes'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="mb-4">

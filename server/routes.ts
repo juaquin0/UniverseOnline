@@ -602,6 +602,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Error fetching class' });
     }
   });
+  
+  // Update class details (name, description)
+  apiRouter.patch('/classes/:id', isProfessor, async (req: Request, res: Response) => {
+    try {
+      const classId = parseInt(req.params.id);
+      if (isNaN(classId)) {
+        return res.status(400).json({ message: 'Invalid class ID' });
+      }
+      
+      const { name, description } = req.body;
+      if (!name && description === undefined) {
+        return res.status(400).json({ message: 'No update data provided' });
+      }
+      
+      // Get the class to check permissions
+      const classObj = await storage.getClass(classId);
+      if (!classObj) {
+        return res.status(404).json({ message: 'Class not found' });
+      }
+      
+      // Ensure the professor owns this class
+      if (classObj.professorId !== (req.user as any).id) {
+        return res.status(403).json({ message: 'Not authorized to update this class' });
+      }
+      
+      // Update the class
+      const updateData: { name?: string; description?: string } = {};
+      if (name) updateData.name = name;
+      if (description !== undefined) updateData.description = description;
+      
+      const updatedClass = await storage.updateClass(classId, updateData);
+      res.json(updatedClass);
+    } catch (error) {
+      console.error('Error updating class:', error);
+      res.status(500).json({ message: 'Error updating class' });
+    }
+  });
 
   apiRouter.post('/enroll', isAuthenticated, async (req: Request, res: Response) => {
     try {

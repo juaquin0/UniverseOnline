@@ -75,6 +75,7 @@ export interface IStorage {
   getClassesByProfessorId(professorId: number): Promise<Class[]>;
   getClassByCode(code: string): Promise<Class | undefined>;
   getClass(id: number): Promise<Class | undefined>;
+  updateClass(id: number, data: { name?: string, description?: string }): Promise<Class | undefined>;
   
   // Enrollment management
   createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment>;
@@ -454,6 +455,14 @@ export class DatabaseStorage implements IStorage {
       .from(classes)
       .where(eq(classes.id, id));
     return classObj;
+  }
+  
+  async updateClass(id: number, data: { name?: string, description?: string }): Promise<Class | undefined> {
+    const [updatedClass] = await db.update(classes)
+      .set(data)
+      .where(eq(classes.id, id))
+      .returning();
+    return updatedClass;
   }
   
   // Student management methods
@@ -895,6 +904,21 @@ export class MemStorage implements IStorage {
   // Class management methods
   async getClass(id: number): Promise<Class | undefined> {
     return this.classes.get(id);
+  }
+  
+  async updateClass(id: number, data: { name?: string, description?: string }): Promise<Class | undefined> {
+    const classObj = this.classes.get(id);
+    if (!classObj) {
+      return undefined;
+    }
+    
+    const updatedClass = {
+      ...classObj,
+      ...data
+    };
+    
+    this.classes.set(id, updatedClass);
+    return updatedClass;
   }
   
   // Student management methods
