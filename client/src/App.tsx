@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -15,17 +15,27 @@ import ChemistryQuizApp from "@/pages/ChemistryQuizApp";
 import AuthPage from "@/pages/auth-page";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { AuthProvider } from "@/hooks/use-auth";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 
 import React from "react";
 
 import { ProtectedRoute } from "@/lib/protected-route";
 
 function Router() {
-  // Using the AI-powered question interface as the main component
+  const { user } = useAuth();
+  
   return (
     <Switch>
-      <Route path="/" component={AskQuestionAI} />
+      <Route path="/">
+        {() => {
+          // If user is a professor, redirect to class enrollment page
+          if (user && user.isProf) {
+            return <Redirect to="/class-enrollment" />;
+          }
+          // Otherwise, show the AI question interface
+          return <AskQuestionAI />;
+        }}
+      </Route>
       <Route path="/ai-help" component={AskQuestionAI} />
       <ProtectedRoute path="/progress" component={MyProgress} />
       <ProtectedRoute path="/class-enrollment" component={ClassEnrollment} />

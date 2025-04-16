@@ -44,6 +44,11 @@ export default function AuthPage() {
 
   // Redirect if user is already logged in
   if (user) {
+    // Redirect professors to the classes page
+    if (user.isProf) {
+      return <Redirect to="/class-enrollment" />;
+    }
+    // Redirect students to the home page
     return <Redirect to="/" />;
   }
 
