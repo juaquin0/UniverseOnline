@@ -85,6 +85,7 @@ export default function ClassDetails() {
     name: '',
     description: ''
   });
+  const [requestFilter, setRequestFilter] = useState<'all' | 'active' | 'resolved'>('all');
   const classId = parseInt(id);
 
   // Fetch class details
@@ -570,6 +571,164 @@ export default function ClassDetails() {
                   <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
                     <BookOpen className="h-12 w-12 mb-4" />
                     <p>This student hasn't worked on any chemistry problems yet.</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        
+        {/* Topic Requests Tab */}
+        <TabsContent value="requests">
+          <div className="grid gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl">Student Topic Requests</CardTitle>
+                <CardDescription>
+                  Requests from students for help with specific chemistry topics
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {topicRequestsLoading ? (
+                  <div className="flex justify-center py-6">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  </div>
+                ) : topicRequests && topicRequests.length > 0 ? (
+                  <div className="space-y-4">
+                    {/* Filter tabs for all/active/resolved */}
+                    <div className="flex space-x-2 mb-4">
+                      <Button 
+                        variant={requestFilter === 'all' ? 'default' : 'outline'} 
+                        size="sm"
+                        className="text-xs"
+                        onClick={() => setRequestFilter('all')}
+                      >
+                        All Requests
+                      </Button>
+                      <Button 
+                        variant={requestFilter === 'active' ? 'default' : 'outline'} 
+                        size="sm"
+                        className="text-xs"
+                        onClick={() => setRequestFilter('active')}
+                      >
+                        Active Requests
+                      </Button>
+                      <Button 
+                        variant={requestFilter === 'resolved' ? 'default' : 'outline'} 
+                        size="sm"
+                        className="text-xs"
+                        onClick={() => setRequestFilter('resolved')}
+                      >
+                        Resolved Requests
+                      </Button>
+                    </div>
+                    
+                    {/* Filter results message if needed */}
+                    {(() => {
+                      const filteredRequests = topicRequests.filter(request => {
+                        if (requestFilter === 'all') return true;
+                        if (requestFilter === 'active') return !request.resolved;
+                        if (requestFilter === 'resolved') return request.resolved;
+                        return true;
+                      });
+                      
+                      if (filteredRequests.length === 0) {
+                        return (
+                          <div className="py-8 text-center text-muted-foreground">
+                            <p>No {requestFilter !== 'all' ? requestFilter : ''} requests found.</p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+                    
+                    {/* Request List */}
+                    <div className="divide-y">
+                      {topicRequests
+                        .filter(request => {
+                          if (requestFilter === 'all') return true;
+                          if (requestFilter === 'active') return !request.resolved;
+                          if (requestFilter === 'resolved') return request.resolved;
+                          return true;
+                        })
+                        .sort((a, b) => {
+                          // Sort by unresolved first, then by date
+                          if (a.resolved !== b.resolved) {
+                            return a.resolved ? 1 : -1;
+                          }
+                          // Then by date (most recent first)
+                          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                        })
+                        .map((request) => {
+                          const createdDate = new Date(request.createdAt);
+                          const dateFormatted = createdDate.toLocaleDateString();
+                          const timeFormatted = createdDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                          
+                          const studentName = request.student?.fullName || 
+                            `${request.student?.firstName || ''} ${request.student?.lastName || ''}` || 
+                            request.student?.username || 'Unknown Student';
+                            
+                          return (
+                            <div key={request.id} className={`py-4 ${request.resolved ? 'opacity-70' : ''}`}>
+                              <div className="flex justify-between items-start">
+                                <div className="flex items-start space-x-3">
+                                  <Avatar className="h-10 w-10">
+                                    <AvatarFallback>
+                                      {(request.student?.firstName?.[0] || '') + (request.student?.lastName?.[0] || '')}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <div>
+                                    <div className="flex items-center">
+                                      <p className="font-medium">
+                                        {studentName}
+                                        {request.resolved && (
+                                          <span className="inline-flex items-center ml-2 text-xs text-muted-foreground">
+                                            <CheckCircle className="h-3 w-3 mr-1" />
+                                            Resolved
+                                          </span>
+                                        )}
+                                      </p>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground">
+                                      {dateFormatted} at {timeFormatted}
+                                    </p>
+                                    <div className="mt-2">
+                                      <h4 className="font-medium text-md">
+                                        {request.topic}
+                                      </h4>
+                                      <p className="text-sm mt-1">
+                                        {request.description}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                                {!request.resolved && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="ml-2 shrink-0"
+                                    onClick={() => resolveTopicRequestMutation.mutate(request.id)}
+                                    disabled={resolveTopicRequestMutation.isPending}
+                                  >
+                                    {resolveTopicRequestMutation.isPending ? (
+                                      <Loader2 className="h-3 w-3 animate-spin" />
+                                    ) : (
+                                      <span>Mark as Resolved</span>
+                                    )}
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      }
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
+                    <Bell className="h-12 w-12 mb-4" />
+                    <p>No topic requests from students yet.</p>
+                    <p className="text-sm mt-1">Students can request help with specific topics they're struggling with.</p>
                   </div>
                 )}
               </CardContent>
