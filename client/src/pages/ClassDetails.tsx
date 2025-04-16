@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
 import { Loader2, AlertTriangle, Users, FileBarChart, Pencil, Bell, CheckCircle, BookOpen, MessageCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { useStudentQuestions, QuestionHistoryEntry } from "@/hooks/use-student-questions";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -185,6 +186,9 @@ export default function ClassDetails() {
     enabled: selectedStudentId !== null && !!user?.isProf,
     retry: false,
   });
+  
+  // Fetch student questions history for class
+  const { data: studentQuestions, isLoading: studentQuestionsLoading } = useStudentQuestions(selectedStudentId);
   
   // Fetch topic requests
   const { data: topicRequests, isLoading: topicRequestsLoading } = useQuery({
@@ -563,9 +567,36 @@ export default function ClassDetails() {
                                 className="border rounded-lg p-6"
                               >
                                 <h4 className="font-medium text-lg mb-3">{struggle.topic}</h4>
-                                <div className="text-sm text-gray-600">
+                                <div className="text-sm text-gray-600 mb-3">
                                   {struggle.questionCount} question{struggle.questionCount !== 1 ? 's' : ''}
                                 </div>
+                                
+                                {studentQuestions && !studentQuestionsLoading && (
+                                  <div className="mt-4">
+                                    {studentQuestions
+                                      .filter(q => q.topic === struggle.topic)
+                                      .length > 0 ? (
+                                        <div>
+                                          <div className="flex items-center mb-2">
+                                            <MessageCircle className="h-4 w-4 mr-1 text-muted-foreground" />
+                                            <p className="text-sm font-medium">Example Questions</p>
+                                          </div>
+                                          <div className="space-y-2">
+                                            {studentQuestions
+                                              .filter(q => q.topic === struggle.topic)
+                                              .slice(0, 3)
+                                              .map(question => (
+                                                <div key={question.id} className="text-sm bg-muted p-3 rounded-md">
+                                                  {question.question}
+                                                </div>
+                                              ))
+                                            }
+                                          </div>
+                                        </div>
+                                      ) : null
+                                    }
+                                  </div>
+                                )}
                               </div>
                             );
                         })}
