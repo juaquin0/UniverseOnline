@@ -432,17 +432,8 @@ export default function ClassEnrollment() {
             
             <TabsContent value="enrolled" className="mt-0">
               <div className="bg-card rounded-lg border shadow-sm p-6">
-                <div className="flex items-center justify-between mb-6">
+                <div className="mb-6">
                   <h2 className="text-xl font-semibold">Your Enrolled Classes</h2>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="h-9"
-                    onClick={() => setActiveTab('enroll')}
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
-                    Enroll in Class
-                  </Button>
                 </div>
                 
                 {isLoadingEnrollments ? (
@@ -476,16 +467,8 @@ export default function ClassEnrollment() {
                             <p className="line-clamp-2">{enrollment.class.description || "No description provided."}</p>
                           </div>
                         </CardContent>
-                        <CardFooter className="flex justify-end space-x-2 pt-0">
-                          <Button
-                            variant="default"
-                            size="sm"
-                            className="bg-primary text-white"
-                            onClick={() => setActiveTab('requests')}
-                          >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3.8a2 2 0 0 0 1.4-.6L12 4l2.8 3.4a2 2 0 0 0 1.4.6H20a2 2 0 0 1 .2 0Z"/><path d="M12 13v4"/><path d="M12 9h.01"/></svg>
-                            Request Topic
-                          </Button>
+                        <CardFooter className="pt-0">
+                          {/* Footer content removed as requested */}
                         </CardFooter>
                       </Card>
                     ))}
