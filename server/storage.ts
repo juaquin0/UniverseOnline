@@ -467,12 +467,25 @@ export class DatabaseStorage implements IStorage {
   
   // Student management methods
   async getStudentsByClassId(classId: number): Promise<User[]> {
+    // Get the class to find the professor ID
+    const [classObj] = await db.select().from(classes).where(eq(classes.id, classId));
+    if (!classObj) return [];
+    
+    const professorId = classObj.professorId;
+    
+    // Get enrolled users excluding the professor
     const enrolledUsers = await db.select({
       user: users
     })
       .from(enrollments)
       .innerJoin(users, eq(enrollments.studentId, users.id))
-      .where(eq(enrollments.classId, classId));
+      .where(
+        and(
+          eq(enrollments.classId, classId),
+          // Make sure the student is not the professor
+          sql`${users.id} != ${professorId}`
+        )
+      );
     
     return enrolledUsers.map(item => item.user);
   }
@@ -531,10 +544,22 @@ export class DatabaseStorage implements IStorage {
     percentOfStudents: number;
     averageSeverity: number;
   }[]> {
-    // Get total number of students in the class
+    // Get the class to find the professor ID
+    const [classObj] = await db.select().from(classes).where(eq(classes.id, classId));
+    if (!classObj) return [];
+    
+    const professorId = classObj.professorId;
+    
+    // Get total number of students in the class (excluding the professor)
     const totalStudentsResult = await db.select({ count: sql<number>`count(*)` })
       .from(enrollments)
-      .where(eq(enrollments.classId, classId));
+      .innerJoin(users, eq(enrollments.studentId, users.id))
+      .where(
+        and(
+          eq(enrollments.classId, classId),
+          sql`${users.id} != ${professorId}`
+        )
+      );
     
     const totalStudents = parseInt(totalStudentsResult[0].count.toString());
     
@@ -542,12 +567,14 @@ export class DatabaseStorage implements IStorage {
       return [];
     }
     
-    // Collect struggle data across all students in the class
+    // Collect struggle data across all students in the class (excluding the professor)
     const result = await db.execute(
       `WITH class_students AS (
-        SELECT student_id 
-        FROM enrollments 
-        WHERE class_id = ${classId}
+        SELECT e.student_id 
+        FROM enrollments e
+        JOIN users u ON e.student_id = u.id
+        WHERE e.class_id = ${classId}
+        AND u.id != ${professorId}
       ),
       struggle_data AS (
         SELECT 
@@ -952,12 +979,19 @@ export class MemStorage implements IStorage {
   
   // Student management methods
   async getStudentsByClassId(classId: number): Promise<User[]> {
+    // Get the class to find the professor ID
+    const classObj = this.classes.get(classId);
+    if (!classObj) return [];
+    
+    const professorId = classObj.professorId;
+    
+    // Get enrolled users, excluding the professor
     const enrolledStudentIds = Array.from(this.enrollments.values())
       .filter(enrollment => enrollment.classId === classId)
       .map(enrollment => enrollment.studentId);
     
     return Array.from(this.users.values())
-      .filter(user => enrolledStudentIds.includes(user.id));
+      .filter(user => enrolledStudentIds.includes(user.id) && user.id !== professorId);
   }
   
   async isStudentInProfessorClass(studentId: number, professorId: number): Promise<boolean> {
@@ -1001,8 +1035,17 @@ export class MemStorage implements IStorage {
   }[]> {
     // In-memory implementation doesn't track this data in detail
     // Return simulated data for demonstration purposes
+    const classObj = this.classes.get(classId);
+    if (!classObj) return [];
+    
+    const professorId = classObj.professorId;
+    
+    // Count enrolled students (excluding the professor)
     const enrolledStudentCount = Array.from(this.enrollments.values())
-      .filter(enrollment => enrollment.classId === classId)
+      .filter(enrollment => 
+        enrollment.classId === classId && 
+        enrollment.studentId !== professorId
+      )
       .length;
     
     if (enrolledStudentCount === 0) {
