@@ -125,7 +125,7 @@ export default function ClassEnrollment() {
 
   // Create topic request mutation
   const createTopicRequestMutation = useMutation({
-    mutationFn: async (requestData: { professorId: number; topic: string; description: string }) => {
+    mutationFn: async (requestData: { professorId: number; classId: number; topic: string; description: string }) => {
       try {
         const res = await apiRequest('POST', '/api/topic-requests', requestData);
         if (!res.ok) {
@@ -178,8 +178,22 @@ export default function ClassEnrollment() {
       return;
     }
     
+    // Get the selected class ID from the dropdown
+    const classSelect = document.getElementById('class') as HTMLSelectElement;
+    const classId = parseInt(classSelect.value);
+    
+    if (isNaN(classId)) {
+      toast({
+        title: "Class selection required",
+        description: "Please select a class for your topic request",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     createTopicRequestMutation.mutate({
       professorId,
+      classId,
       topic: newTopic,
       description: newDescription
     });

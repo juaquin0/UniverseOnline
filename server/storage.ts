@@ -1311,6 +1311,12 @@ export class MemStorage implements IStorage {
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
   
+  async getTopicRequestsByClass(classId: number, professorId: number): Promise<TopicRequest[]> {
+    return Array.from(this.topicRequests.values())
+      .filter(tr => tr.professorId === professorId && tr.classId === classId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+  
   async resolveTopicRequest(id: number): Promise<void> {
     const request = this.topicRequests.get(id);
     if (request) {

@@ -204,15 +204,15 @@ export default function ClassDetails() {
     setAllStudentsQuestionsLoaded(true);
   }, []);
   
-  // Fetch topic requests
+  // Fetch topic requests for this specific class
   const { data: topicRequests, isLoading: topicRequestsLoading } = useQuery({
-    queryKey: ['/api/topic-requests'],
+    queryKey: ['/api/topic-requests', classId],
     queryFn: async () => {
-      const res = await fetch('/api/topic-requests');
+      const res = await fetch(`/api/topic-requests?classId=${classId}`);
       if (!res.ok) throw new Error('Failed to fetch topic requests');
       return res.json() as Promise<TopicRequest[]>;
     },
-    enabled: !!user?.isProf,
+    enabled: !!user?.isProf && !isNaN(classId),
     retry: false,
   });
   
@@ -231,7 +231,7 @@ export default function ClassDetails() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/topic-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/topic-requests', classId] });
       toast({
         title: "Request resolved",
         description: "Topic request has been marked as resolved",
