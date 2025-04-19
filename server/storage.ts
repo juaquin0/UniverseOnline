@@ -102,6 +102,7 @@ export interface IStorage {
   // Topic request management
   createTopicRequest(request: InsertTopicRequest): Promise<TopicRequest>;
   getTopicRequestsByProfessorId(professorId: number): Promise<TopicRequest[]>;
+  getTopicRequestsByClass(classId: number, professorId: number): Promise<TopicRequest[]>;
   resolveTopicRequest(id: number): Promise<void>;
   
   // Session store for express-session
@@ -670,14 +671,17 @@ export class DatabaseStorage implements IStorage {
       id: topicRequests.id,
       studentId: topicRequests.studentId,
       professorId: topicRequests.professorId,
+      classId: topicRequests.classId,
       topic: topicRequests.topic,
       description: topicRequests.description,
       resolved: topicRequests.resolved,
       createdAt: topicRequests.createdAt,
-      student: users
+      student: users,
+      class: classes
     })
       .from(topicRequests)
       .leftJoin(users, eq(topicRequests.studentId, users.id))
+      .leftJoin(classes, eq(topicRequests.classId, classes.id))
       .where(eq(topicRequests.professorId, professorId))
       .orderBy(desc(topicRequests.createdAt));
     
@@ -686,6 +690,7 @@ export class DatabaseStorage implements IStorage {
       id: row.id,
       studentId: row.studentId,
       professorId: row.professorId,
+      classId: row.classId,
       topic: row.topic,
       description: row.description,
       resolved: row.resolved,
@@ -697,7 +702,55 @@ export class DatabaseStorage implements IStorage {
         firstName: row.student.firstName,
         lastName: row.student.lastName,
         fullName: row.student.fullName
-      } : undefined
+      } : undefined,
+      class: row.class
+    }));
+  }
+  
+  async getTopicRequestsByClass(classId: number, professorId: number): Promise<TopicRequest[]> {
+    // Join with the users table to get student information
+    const result = await db.select({
+      id: topicRequests.id,
+      studentId: topicRequests.studentId,
+      professorId: topicRequests.professorId,
+      classId: topicRequests.classId,
+      topic: topicRequests.topic,
+      description: topicRequests.description,
+      resolved: topicRequests.resolved,
+      createdAt: topicRequests.createdAt,
+      student: users,
+      class: classes
+    })
+      .from(topicRequests)
+      .leftJoin(users, eq(topicRequests.studentId, users.id))
+      .leftJoin(classes, eq(topicRequests.classId, classes.id))
+      .where(
+        and(
+          eq(topicRequests.professorId, professorId),
+          eq(topicRequests.classId, classId)
+        )
+      )
+      .orderBy(desc(topicRequests.createdAt));
+    
+    // Transform the results to match the TopicRequest structure
+    return result.map(row => ({
+      id: row.id,
+      studentId: row.studentId,
+      professorId: row.professorId,
+      classId: row.classId,
+      topic: row.topic,
+      description: row.description,
+      resolved: row.resolved,
+      createdAt: row.createdAt,
+      student: row.student ? {
+        id: row.student.id,
+        username: row.student.username,
+        email: row.student.email,
+        firstName: row.student.firstName,
+        lastName: row.student.lastName,
+        fullName: row.student.fullName
+      } : undefined,
+      class: row.class
     }));
   }
   

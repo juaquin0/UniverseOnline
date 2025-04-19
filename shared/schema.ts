@@ -184,6 +184,7 @@ export const topicRequests = pgTable("topic_requests", {
   id: serial("id").primaryKey(),
   studentId: integer("student_id").references(() => users.id).notNull(),
   professorId: integer("professor_id").references(() => users.id).notNull(),
+  classId: integer("class_id").references(() => classes.id).notNull(), // Add class association
   topic: text("topic").notNull(),
   description: text("description").notNull(),
   resolved: boolean("resolved").default(false).notNull(),
@@ -198,6 +199,10 @@ export const topicRequestsRelations = relations(topicRequests, ({ one }) => ({
   professor: one(users, {
     fields: [topicRequests.professorId],
     references: [users.id],
+  }),
+  class: one(classes, {
+    fields: [topicRequests.classId],
+    references: [classes.id],
   }),
 }));
 

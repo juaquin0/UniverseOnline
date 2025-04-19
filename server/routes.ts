@@ -752,6 +752,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Professor ID is required' });
       }
       
+      if (!req.body.classId) {
+        return res.status(400).json({ message: 'Class ID is required' });
+      }
+      
       const topicRequest = {
         ...req.body,
         studentId: (req.user as any).id
@@ -767,8 +771,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.get('/topic-requests', isProfessor, async (req: Request, res: Response) => {
     try {
-      const requests = await storage.getTopicRequestsByProfessorId((req.user as any).id);
-      res.json(requests);
+      // If a specific classId is provided, filter by that
+      const classId = req.query.classId ? parseInt(req.query.classId as string) : null;
+      
+      if (classId && !isNaN(classId)) {
+        const requests = await storage.getTopicRequestsByClass(classId, (req.user as any).id);
+        res.json(requests);
+      } else {
+        // Otherwise return all topic requests for the professor
+        const requests = await storage.getTopicRequestsByProfessorId((req.user as any).id);
+        res.json(requests);
+      }
     } catch (error) {
       console.error('Error fetching topic requests:', error);
       res.status(500).json({ message: 'Error fetching topic requests' });
