@@ -88,7 +88,7 @@ const Header = () => {
       <div className="bg-[#E20000] py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-lg font-medium text-white">
-            Welcome to UniVerseAI Online! We are an online learning module that helps students with any chemistry-related question!
+            Welcome to Universe Online! We are an online learning module that helps students with any chemistry-related question!
           </p>
         </div>
       </div>

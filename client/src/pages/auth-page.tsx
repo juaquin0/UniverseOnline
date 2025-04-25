@@ -83,14 +83,14 @@ export default function AuthPage() {
 
           <div className="hidden items-center justify-center rounded-lg bg-primary/5 p-8 md:flex">
             <div className="space-y-4 text-center">
-              <h2 className="text-3xl font-bold tracking-tight">Welcome to UniVerseAI Online!</h2>
+              <h2 className="text-3xl font-bold tracking-tight">Welcome to Universe Online!</h2>
               <p className="text-lg text-muted-foreground">
                 We are an online learning module that helps students with chemistry questions. Create an account to keep track of your learning journey.
               </p>
               <div className="flex justify-center">
                 <img
                   src={universeLogoPath}
-                  alt="UniVerseAI Online Logo"
+                  alt="Universe Online Logo"
                   className="w-64 object-contain"
                 />
               </div>
@@ -183,7 +183,7 @@ function RegisterForm({ isLoading, onSubmit }: { isLoading: boolean; onSubmit: (
     <Card>
       <CardHeader>
         <CardTitle>Create an Account</CardTitle>
-        <CardDescription>Fill in your details to register for UniVerseAI Online</CardDescription>
+        <CardDescription>Fill in your details to register for Universe Online</CardDescription>
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
