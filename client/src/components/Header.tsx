@@ -60,23 +60,21 @@ const Header = () => {
                 )}
               </div>
 
-              {/* Mobile menu button */}
-              {user && (
-                <div className="md:hidden mr-2">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="p-1"
-                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  >
-                    {mobileMenuOpen ? (
-                      <X className="h-5 w-5 text-neutral-600" />
-                    ) : (
-                      <Menu className="h-5 w-5 text-neutral-600" />
-                    )}
-                  </Button>
-                </div>
-              )}
+              {/* Mobile menu button - shown for all users */}
+              <div className="md:hidden mr-2">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="p-1"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                >
+                  {mobileMenuOpen ? (
+                    <X className="h-5 w-5 text-neutral-600" />
+                  ) : (
+                    <Menu className="h-5 w-5 text-neutral-600" />
+                  )}
+                </Button>
+              </div>
 
               <div className="relative flex-shrink-0">
                 {isLoading ? (
@@ -99,9 +97,18 @@ const Header = () => {
           </div>
           
           {/* Mobile menu, show/hide based on menu state */}
-          {mobileMenuOpen && user && (
+          {mobileMenuOpen && (
             <div className="md:hidden bg-gray-50 py-2 px-3 rounded-md mb-2">
-              {user.isProf ? (
+              {!user ? (
+                // Guest navigation options
+                <Link href="/auth" 
+                  className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/auth' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Sign Up
+                </Link>
+              ) : user.isProf ? (
+                // Professor navigation options
                 <Link href="/class-enrollment" 
                   className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/class-enrollment' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
                   onClick={() => setMobileMenuOpen(false)}
@@ -109,6 +116,7 @@ const Header = () => {
                   Classes
                 </Link>
               ) : (
+                // Student navigation options
                 <>
                   <Link href="/" 
                     className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
