@@ -13,29 +13,31 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Loader2, LogOut, User, Settings, UserCircle } from "lucide-react";
+import { Loader2, LogOut, User, Settings, UserCircle, Menu, X } from "lucide-react";
 import { ProfileEditDialog } from "./profile-edit-dialog";
 
 const Header = () => {
   const [location] = useLocation();
   const { user, isLoading, logoutMutation } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   return (
     <header>
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+          <div className="flex justify-between items-center py-2">
             <Link href="/" className="flex items-center">
                 <div className="flex-shrink-0">
                   <img 
                     src={UniVerseLogo} 
-                    alt="UniVerseAI Online Logo" 
-                    className="h-10" 
+                    alt="Universe Online Logo" 
+                    className="h-8 w-auto" 
                   />
                 </div>
             </Link>
 
             <div className="flex items-center">
+              {/* Desktop Navigation */}
               <div className="hidden md:block">
                 {user && user.isProf ? (
                   /* Professor view - only show Classes tab */
@@ -58,7 +60,25 @@ const Header = () => {
                 )}
               </div>
 
-              <div className="ml-4 relative flex-shrink-0">
+              {/* Mobile menu button */}
+              {user && (
+                <div className="md:hidden mr-2">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="p-1"
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  >
+                    {mobileMenuOpen ? (
+                      <X className="h-5 w-5 text-neutral-600" />
+                    ) : (
+                      <Menu className="h-5 w-5 text-neutral-600" />
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              <div className="relative flex-shrink-0">
                 {isLoading ? (
                   <div className="h-8 w-8 flex items-center justify-center">
                     <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -82,12 +102,47 @@ const Header = () => {
               </div>
             </div>
           </div>
+          
+          {/* Mobile menu, show/hide based on menu state */}
+          {mobileMenuOpen && user && (
+            <div className="md:hidden bg-gray-50 py-2 px-3 rounded-md mb-2">
+              {user.isProf ? (
+                <Link href="/class-enrollment" 
+                  className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/class-enrollment' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Classes
+                </Link>
+              ) : (
+                <>
+                  <Link href="/" 
+                    className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Ask a Question
+                  </Link>
+                  <Link href="/progress" 
+                    className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/progress' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    My Progress
+                  </Link>
+                  <Link href="/class-enrollment" 
+                    className={`block py-2 px-3 rounded-md text-base font-medium ${location === '/class-enrollment' ? 'bg-primary/10 text-primary' : 'text-neutral-600 hover:bg-gray-100'}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Classes
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
       
-      <div className="bg-[#E20000] py-4">
+      <div className="bg-[#E20000] py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-lg font-medium text-white">
+          <p className="text-base md:text-lg font-medium text-white">
             Welcome to Universe Online! We are an online learning module that helps students with any chemistry-related question!
           </p>
         </div>
