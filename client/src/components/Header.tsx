@@ -25,7 +25,7 @@ const Header = () => {
     <header>
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-2">
+          <div className="flex flex-wrap justify-between items-center py-2 gap-2">
             <Link href="/" className="flex items-center">
                 <div className="flex-shrink-0">
                   <img 
@@ -36,7 +36,7 @@ const Header = () => {
                 </div>
             </Link>
 
-            <div className="flex items-center">
+            <div className="flex items-center ml-auto">
               {/* Desktop Navigation */}
               <div className="hidden md:block">
                 {user && user.isProf ? (
@@ -86,14 +86,14 @@ const Header = () => {
                 ) : user ? (
                   <UserMenu user={user} onLogout={() => logoutMutation.mutate()} isLoggingOut={logoutMutation.isPending} />
                 ) : (
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1 sm:space-x-2">
                     <Link href="/auth">
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" className="text-xs sm:text-sm px-2 sm:px-3">
                         Log In
                       </Button>
                     </Link>
                     <Link href="/auth">
-                      <Button variant="default" size="sm">
+                      <Button variant="default" size="sm" className="text-xs sm:text-sm px-2 sm:px-3">
                         Sign Up
                       </Button>
                     </Link>
