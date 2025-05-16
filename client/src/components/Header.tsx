@@ -89,7 +89,7 @@ const Header = () => {
                   <div className="flex items-center">
                     <Link href="/auth">
                       <Button variant="default" size="sm" className="text-xs sm:text-sm px-3 sm:px-4">
-                        Sign Up / Log In
+                        Sign Up
                       </Button>
                     </Link>
                   </div>
