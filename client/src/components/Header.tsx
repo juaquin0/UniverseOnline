@@ -86,15 +86,10 @@ const Header = () => {
                 ) : user ? (
                   <UserMenu user={user} onLogout={() => logoutMutation.mutate()} isLoggingOut={logoutMutation.isPending} />
                 ) : (
-                  <div className="flex items-center space-x-1 sm:space-x-2">
+                  <div className="flex items-center">
                     <Link href="/auth">
-                      <Button variant="ghost" size="sm" className="text-xs sm:text-sm px-2 sm:px-3">
-                        Log In
-                      </Button>
-                    </Link>
-                    <Link href="/auth">
-                      <Button variant="default" size="sm" className="text-xs sm:text-sm px-2 sm:px-3">
-                        Sign Up
+                      <Button variant="default" size="sm" className="text-xs sm:text-sm px-3 sm:px-4">
+                        Sign Up / Log In
                       </Button>
                     </Link>
                   </div>
